@@ -1,6 +1,7 @@
+import AssignSociety from './AssignSociety.jsx';
 import EmptyState from './EmptyState.jsx';
 
-export default function UsersTable({ users }) {
+export default function UsersTable({ users, societies, onChange }) {
   if (users.length === 0) {
     return <EmptyState title="No users with this role" />;
   }
@@ -22,7 +23,13 @@ export default function UsersTable({ users }) {
               <td className="px-4 py-3 font-medium text-slate-900">{user.name}</td>
               <td className="px-4 py-3 capitalize">{user.role}</td>
               <td className="px-4 py-3">{user.email}</td>
-              <td className="px-4 py-3">{user.rollNumber || user.society || '-'}</td>
+              <td className="px-4 py-3">
+                {user.role === 'organizer' ? (
+                  <AssignSociety organizer={user} societies={societies} onChange={onChange} />
+                ) : (
+                  user.rollNumber || '-'
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

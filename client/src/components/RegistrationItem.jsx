@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDateTime, isPast } from '../utils/dates.js';
 import ConfirmBox from './ConfirmBox.jsx';
+import SuccessTick from './SuccessTick.jsx';
 
 const statusNotes = {
   pending: 'The organizer changed this event. Waiting for re-approval, your seat is kept.',
@@ -10,7 +11,7 @@ const statusNotes = {
 };
 
 export default function RegistrationItem({ registration, onCancel }) {
-  const { event, ticketCode, attended } = registration;
+  const { event, ticketCode, attended, fromWaitlist, rating } = registration;
   const [isConfirming, setIsConfirming] = useState(false);
   const hasStarted = isPast(event.startsAt);
 
@@ -33,6 +34,12 @@ export default function RegistrationItem({ registration, onCancel }) {
           </p>
         </div>
 
+        {!hasStarted && fromWaitlist && (
+          <p className="flex items-center gap-2 rounded-lg bg-primary-700 px-3 py-2 text-sm font-semibold text-white">
+            <SuccessTick className="size-5" />
+            You got a seat from the waitlist
+          </p>
+        )}
         {!hasStarted && statusNotes[event.status] && (
           <p className="text-sm text-amber-800">{statusNotes[event.status]}</p>
         )}
@@ -43,9 +50,14 @@ export default function RegistrationItem({ registration, onCancel }) {
           </p>
         )}
         {hasStarted && attended && (
-          <Link to={`/student/certificates/${registration._id}`} className="btn-small">
-            View certificate
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link to={`/student/certificates/${registration._id}`} className="btn-small">
+              View certificate
+            </Link>
+            <Link to={`/events/${event._id}#feedback`} className="btn-small">
+              {rating ? 'Edit feedback' : 'Give feedback'}
+            </Link>
+          </div>
         )}
         {!hasStarted && attended && (
           <p className="text-sm font-medium text-green-800">

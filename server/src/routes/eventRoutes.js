@@ -13,8 +13,10 @@ import {
   undoAttendance,
   downloadAttendance,
 } from '../controllers/attendanceController.js';
+import { getFeedback, saveFeedback } from '../controllers/feedbackController.js';
 import { registerForEvent } from '../controllers/registrationController.js';
 import { getMyStats } from '../controllers/statsController.js';
+import { joinWaitlist, leaveWaitlist } from '../controllers/waitlistController.js';
 import { protect, authorize, optionalAuth } from '../middleware/auth.js';
 import { requireFields } from '../middleware/requireFields.js';
 import { validateId } from '../middleware/validateId.js';
@@ -22,6 +24,7 @@ import { validateId } from '../middleware/validateId.js';
 const router = Router();
 
 const organizerOnly = [protect, authorize('organizer')];
+const studentOnly = [protect, authorize('student')];
 // capacity is a number, so the Event model checks it instead.
 const requireEventFields = requireFields('title', 'description', 'category', 'venue', 'startsAt');
 
@@ -35,7 +38,12 @@ router.post('/', organizerOnly, requireEventFields, createEvent);
 router.put('/:id', organizerOnly, validateId, requireEventFields, updateEvent);
 router.delete('/:id', organizerOnly, validateId, deleteEvent);
 
-router.post('/:id/register', protect, authorize('student'), validateId, registerForEvent);
+router.post('/:id/register', studentOnly, validateId, registerForEvent);
+router.post('/:id/waitlist', studentOnly, validateId, joinWaitlist);
+router.delete('/:id/waitlist', studentOnly, validateId, leaveWaitlist);
+
+router.get('/:id/feedback', validateId, optionalAuth, getFeedback);
+router.put('/:id/feedback', studentOnly, validateId, saveFeedback);
 
 // The controllers also check that the event belongs to this organizer.
 router.get('/:id/attendance', organizerOnly, validateId, getAttendance);

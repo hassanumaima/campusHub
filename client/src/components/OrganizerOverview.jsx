@@ -9,6 +9,7 @@ import Bar from './Bar.jsx';
 import EmptyState from './EmptyState.jsx';
 import Skeleton from './Skeleton.jsx';
 import StatCard from './StatCard.jsx';
+import Stars from './Stars.jsx';
 
 export default function OrganizerOverview() {
   const { data, error, isLoading } = useFetch('/events/mine/stats');
@@ -16,7 +17,7 @@ export default function OrganizerOverview() {
   if (isLoading) return <Skeleton layout="stats" />;
   if (error) return <Alert>{error}</Alert>;
 
-  const { registrations, attendance, seats, events } = data.stats;
+  const { registrations, attendance, seats, rating, events } = data.stats;
 
   if (events.length === 0) {
     return (
@@ -30,7 +31,7 @@ export default function OrganizerOverview() {
 
   return (
     <div className="space-y-8">
-      <m.div {...staggerOnLoad} className="grid gap-4 sm:grid-cols-3">
+      <m.div {...staggerOnLoad} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard icon="ticket" label="Registrations" value={registrations} detail="For all your events" />
         <StatCard
           icon="chart"
@@ -46,6 +47,12 @@ export default function OrganizerOverview() {
           suffix="%"
           detail={`${registrations} of ${seats.capacity} seats`}
         />
+        <StatCard
+          icon="star"
+          label="Average rating"
+          value={rating.average}
+          detail={rating.count > 0 ? `Out of 5, from ${rating.count} ratings` : 'No ratings yet'}
+        />
       </m.div>
 
       <section>
@@ -56,6 +63,15 @@ export default function OrganizerOverview() {
               <div className="min-w-0">
                 <h3 className="font-semibold break-words text-slate-900">{event.title}</h3>
                 <p className="mt-0.5 text-sm text-slate-600">{formatDateTime(event.startsAt)}</p>
+                {event.rating.count > 0 && (
+                  <Link to={`/events/${event._id}#feedback`} className="link mt-2 inline-flex items-center gap-2 text-sm">
+                    <Stars rating={event.rating.average} className="size-4" />
+                    {event.rating.average} ({event.rating.count})
+                  </Link>
+                )}
+                {event.waitlistCount > 0 && event.attended === null && (
+                  <p className="mt-1 text-sm font-medium text-primary-700">{event.waitlistCount} on the waitlist</p>
+                )}
               </div>
               <div>
                 <p className="mb-1.5 flex justify-between gap-3 text-sm text-slate-600">

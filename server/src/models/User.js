@@ -49,9 +49,8 @@ const userSchema = new mongoose.Schema(
       ],
     },
     society: {
-      type: String,
-      trim: true,
-      maxlength: [80, 'Society cannot exceed 80 characters'],
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Society',
       required: [
         function () {
           return this.role === 'organizer';
@@ -59,6 +58,8 @@ const userSchema = new mongoose.Schema(
         'Society is required for organizers',
       ],
     },
+    // Only used for students.
+    followedSocieties: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Society' }],
   },
   {
     timestamps: true,

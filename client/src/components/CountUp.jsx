@@ -17,7 +17,9 @@ export default function CountUp({ value, suffix = '' }) {
       duration: 0.8,
       ease: 'easeOut',
       onUpdate: (latest) => {
-        element.textContent = `${Math.round(latest)}${suffix}`;
+        // One decimal for numbers such as an average rating of 4.3.
+        const number = Number.isInteger(value) ? Math.round(latest) : latest.toFixed(1);
+        element.textContent = `${number}${suffix}`;
       },
     });
     return () => {

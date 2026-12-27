@@ -38,11 +38,16 @@ export default function PendingEventItem({ event, onReviewed }) {
       <div>
         <h3 className="font-semibold break-words text-slate-900">{event.title}</h3>
         <p className="mt-1 text-sm break-words text-slate-600">
-          {event.organizer?.society}, by {event.organizer?.name}
+          {event.society?.name}, by {event.organizer?.name}
         </p>
         <p className="text-sm break-words text-slate-600">
           {event.category}, {formatDateTime(event.startsAt)}, {event.venue}, {event.capacity} seats
         </p>
+        {event.waitlistCount > 0 && (
+          <p className="mt-1 text-sm font-medium text-primary-700">
+            On the waitlist: {event.waitlistCount}. Free seats go to them when you approve.
+          </p>
+        )}
       </div>
       <p className="break-words whitespace-pre-line">{event.description}</p>
 

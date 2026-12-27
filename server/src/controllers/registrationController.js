@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Event } from '../models/Event.js';
 import { Registration } from '../models/Registration.js';
 import { ApiError } from '../utils/ApiError.js';
+import { fillFreeSeats } from '../utils/waitlist.js';
 
 // Explains why no seat could be taken.
 const getRefusal = (event) => {
@@ -73,6 +74,8 @@ export const cancelRegistration = async (req, res) => {
     if (deletedCount === 0) {
       throw new ApiError(409, 'This registration can no longer be cancelled');
     }
+
+    await fillFreeSeats(registration.event, session);
   });
 
   res.json({ success: true, message: 'Registration cancelled' });

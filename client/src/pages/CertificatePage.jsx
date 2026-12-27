@@ -32,7 +32,7 @@ export default function CertificatePage() {
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 print:hidden">
         <Link to="/student" className="link text-sm">
-          Back to my registrations
+          Back to my dashboard
         </Link>
         {certificate && (
           <button type="button" onClick={() => window.print()} className="btn-primary">

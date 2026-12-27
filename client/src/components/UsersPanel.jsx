@@ -5,7 +5,8 @@ import Skeleton from './Skeleton.jsx';
 import UsersTable from './UsersTable.jsx';
 
 export default function UsersPanel() {
-  const { data, error, isLoading } = useFetch('/admin/users');
+  const { data, error, isLoading, reload } = useFetch('/admin/users');
+  const { data: societyData } = useFetch('/societies');
   const [role, setRole] = useState('all');
 
   if (isLoading) return <Skeleton layout="list" />;
@@ -27,7 +28,7 @@ export default function UsersPanel() {
           </select>
         </label>
       </div>
-      <UsersTable users={users} />
+      <UsersTable users={users} societies={societyData?.societies ?? []} onChange={reload} />
     </section>
   );
 }

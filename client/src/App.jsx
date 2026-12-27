@@ -5,6 +5,8 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Home from './pages/Home.jsx';
 import Events from './pages/Events.jsx';
 import EventDetails from './pages/EventDetails.jsx';
+import Societies from './pages/Societies.jsx';
+import SocietyProfile from './pages/SocietyProfile.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import StudentDashboard from './pages/StudentDashboard.jsx';
@@ -22,6 +24,8 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="events" element={<Events />} />
         <Route path="events/:id" element={<EventDetails />} />
+        <Route path="societies" element={<Societies />} />
+        <Route path="societies/:id" element={<SocietyProfile />} />
         <Route path="verify/:certificateId?" element={<Verify />} />
 
         <Route element={<GuestRoute />}>

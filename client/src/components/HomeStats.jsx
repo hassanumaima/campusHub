@@ -5,7 +5,7 @@ import CountUp from './CountUp.jsx';
 // Real numbers, calculated from the upcoming events that the Home page has already loaded.
 export default function HomeStats({ events, total }) {
   const seats = events.reduce((sum, event) => sum + event.seatsLeft, 0);
-  const societies = new Set(events.map((event) => event.organizer?.society)).size;
+  const societies = new Set(events.map((event) => event.society?._id)).size;
 
   const stats = [
     { label: total === 1 ? 'upcoming event' : 'upcoming events', value: total },

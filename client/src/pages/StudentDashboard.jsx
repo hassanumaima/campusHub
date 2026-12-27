@@ -3,9 +3,11 @@ import api from '../api/axios.js';
 import getErrorMessage from '../api/getErrorMessage.js';
 import Alert from '../components/Alert.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import FollowedEvents from '../components/FollowedEvents.jsx';
 import RegistrationItem from '../components/RegistrationItem.jsx';
 import Skeleton from '../components/Skeleton.jsx';
 import Tabs from '../components/Tabs.jsx';
+import WaitlistItems from '../components/WaitlistItems.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import useFetch from '../hooks/useFetch.js';
 import useTab from '../hooks/useTab.js';
@@ -13,6 +15,8 @@ import { isPast } from '../utils/dates.js';
 
 const tabs = [
   { id: 'upcoming', label: 'Upcoming' },
+  { id: 'waitlist', label: 'Waitlist' },
+  { id: 'following', label: 'Following' },
   { id: 'past', label: 'Past events' },
 ];
 
@@ -40,11 +44,8 @@ export default function StudentDashboard() {
       ? registrations.filter(({ event }) => !isPast(event.startsAt)).sort(byDate)
       : registrations.filter(({ event }) => isPast(event.startsAt)).sort((a, b) => byDate(b, a));
 
-  return (
+  const renderRegistrations = () => (
     <>
-      <h1 className="page-title">My registrations</h1>
-      <Tabs tabs={tabs} active={tab} label="Registrations" />
-
       {error && <Alert>{error}</Alert>}
       {isLoading && <Skeleton layout="list" />}
 
@@ -64,6 +65,17 @@ export default function StudentDashboard() {
           <RegistrationItem key={registration._id} registration={registration} onCancel={handleCancel} />
         ))}
       </ul>
+    </>
+  );
+
+  return (
+    <>
+      <h1 className="page-title">My dashboard</h1>
+      <Tabs tabs={tabs} active={tab} label="Dashboard sections" />
+
+      {tab === 'waitlist' && <WaitlistItems />}
+      {tab === 'following' && <FollowedEvents />}
+      {(tab === 'upcoming' || tab === 'past') && renderRegistrations()}
     </>
   );
 }

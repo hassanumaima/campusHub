@@ -21,6 +21,7 @@ export const login = async (req, res) => {
     throw new ApiError(401, 'Invalid email or password');
   }
 
+  await user.populate('society', 'name');
   setAuthCookie(res, user);
   res.json({ success: true, user });
 };
@@ -31,6 +32,7 @@ export const logout = (req, res) => {
 };
 
 // Visitors get user: null instead of a 401, because not being logged in is not an error here.
-export const getMe = (req, res) => {
+export const getMe = async (req, res) => {
+  await req.user?.populate('society', 'name');
   res.json({ success: true, user: req.user ?? null });
 };

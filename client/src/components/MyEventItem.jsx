@@ -21,6 +21,7 @@ export default function MyEventItem({ event, onEdit, onDelete }) {
           </p>
           <p className="mt-1 text-sm text-slate-600">
             {event.registrationCount} of {event.capacity} seats taken
+            {event.waitlistCount > 0 && `, ${event.waitlistCount} on the waitlist`}
           </p>
           {event.status === 'rejected' && (
             <p className="mt-2 text-sm break-words text-red-700">Reason: {event.rejectionReason}</p>

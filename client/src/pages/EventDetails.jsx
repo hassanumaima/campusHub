@@ -4,12 +4,13 @@ import api from '../api/axios.js';
 import getErrorMessage from '../api/getErrorMessage.js';
 import Alert from '../components/Alert.jsx';
 import EventPoster from '../components/EventPoster.jsx';
+import FeedbackSection from '../components/FeedbackSection.jsx';
 import RegisterPanel from '../components/RegisterPanel.jsx';
 import SeatsLabel from '../components/SeatsLabel.jsx';
 import Skeleton from '../components/Skeleton.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { formatDateTime } from '../utils/dates.js';
+import { formatDateTime, isPast } from '../utils/dates.js';
 
 export default function EventDetails() {
   const { id } = useParams();
@@ -44,12 +45,19 @@ export default function EventDetails() {
   }
   if (!data) return <Skeleton layout="details" />;
 
-  const { event, isRegistered } = data;
+  const { event, isRegistered, waitlistPosition } = data;
   const details = [
     { label: 'Date and time', value: formatDateTime(event.startsAt) },
     { label: 'Venue', value: event.venue },
     { label: 'Category', value: event.category },
-    { label: 'Organized by', value: event.organizer?.society },
+    {
+      label: 'Organized by',
+      value: (
+        <Link to={`/societies/${event.society?._id}`} className="link">
+          {event.society?.name}
+        </Link>
+      ),
+    },
   ];
 
   return (
@@ -66,6 +74,7 @@ export default function EventDetails() {
             {event.status !== 'approved' && <StatusBadge status={event.status} />}
           </div>
           <p className="mt-4 break-words whitespace-pre-line">{event.description}</p>
+          {event.status === 'approved' && isPast(event.startsAt) && <FeedbackSection eventId={event._id} />}
         </article>
 
         <aside className="space-y-5 card p-5">
@@ -83,7 +92,12 @@ export default function EventDetails() {
               </dd>
             </div>
           </dl>
-          <RegisterPanel event={event} isRegistered={isRegistered} onChange={loadEvent} />
+          <RegisterPanel
+            event={event}
+            isRegistered={isRegistered}
+            waitlistPosition={waitlistPosition}
+            onChange={loadEvent}
+          />
         </aside>
       </div>
     </>

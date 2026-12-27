@@ -3,8 +3,8 @@ import { ApiError } from '../utils/ApiError.js';
 
 const eventWithSociety = {
   path: 'event',
-  select: 'title startsAt organizer',
-  populate: { path: 'organizer', select: 'society' },
+  select: 'title startsAt society',
+  populate: { path: 'society', select: 'name' },
 };
 
 // The only details a certificate shows. No email, roll number or ticket code.
@@ -12,7 +12,7 @@ const toCertificate = ({ certificateId, student, event }) => ({
   certificateId,
   studentName: student.name,
   eventTitle: event.title,
-  society: event.organizer.society,
+  society: event.society.name,
   eventDate: event.startsAt,
 });
 

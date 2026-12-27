@@ -16,7 +16,7 @@ export default function OrganizerDashboard() {
   return (
     <>
       <h1 className="page-title">Organizer dashboard</h1>
-      <p className="mt-1 break-words text-slate-600">{user.society}</p>
+      <p className="mt-1 break-words text-slate-600">{user.society?.name}</p>
       <Tabs tabs={tabs} active={tab} label="Dashboard sections" />
 
       {tab === 'overview' && <OrganizerOverview />}

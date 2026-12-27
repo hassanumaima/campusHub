@@ -8,9 +8,10 @@ import { isPast } from '../utils/dates.js';
 import Alert from './Alert.jsx';
 import Confetti from './Confetti.jsx';
 import NewTicket from './NewTicket.jsx';
+import WaitlistPanel from './WaitlistPanel.jsx';
 
 // Shows the right message or button for this visitor. The server checks every rule again.
-export default function RegisterPanel({ event, isRegistered, onChange }) {
+export default function RegisterPanel({ event, isRegistered, waitlistPosition, onChange }) {
   const { user } = useAuth();
   const showToast = useToast();
   const [error, setError] = useState('');
@@ -59,7 +60,9 @@ export default function RegisterPanel({ event, isRegistered, onChange }) {
     if (isPast(event.startsAt)) return <p>This event has ended, so registration is closed.</p>;
     if (event.status !== 'approved') return <p>Registration opens after the event is approved.</p>;
     if (user && user.role !== 'student') return <p>Only students can register for events.</p>;
-    if (event.seatsLeft <= 0) return <p>All seats are taken. Check again later in case one opens up.</p>;
+    if (event.seatsLeft <= 0) {
+      return <WaitlistPanel event={event} position={waitlistPosition} onChange={onChange} />;
+    }
     if (!user) {
       return (
         <Link

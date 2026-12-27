@@ -1,6 +1,7 @@
 import { User, USER_ROLES } from '../models/User.js';
 import { Event, EVENT_CATEGORIES, EVENT_STATUSES } from '../models/Event.js';
 import { Registration } from '../models/Registration.js';
+import { groupRatings, summarize } from '../utils/ratings.js';
 
 // null means there is nothing to measure yet, which is different from 0%.
 const toPercent = (part, total) => (total > 0 ? Math.round((part / total) * 100) : null);
@@ -76,7 +77,10 @@ export const getMyStats = async (req, res) => {
     organizer: req.user._id,
     $or: [{ status: 'approved' }, { registrationCount: { $gt: 0 } }],
   }).sort({ startsAt: -1 });
-  const { registered, attended, rate, perEvent } = await getAttendance(events);
+  const [{ registered, attended, rate, perEvent }, ratings] = await Promise.all([
+    getAttendance(events),
+    groupRatings(events.map(({ _id }) => _id)),
+  ]);
 
   const capacity = sum(events, 'capacity');
   const registrations = sum(events, 'registrationCount');
@@ -86,6 +90,7 @@ export const getMyStats = async (req, res) => {
     stats: {
       registrations,
       attendance: { registered, attended, rate },
+      rating: summarize(ratings),
       seats: { capacity, filled: toPercent(registrations, capacity) },
       events: events.map((event) => {
         const attendance = perEvent.find(({ eventId }) => eventId === String(event._id));
@@ -97,6 +102,8 @@ export const getMyStats = async (req, res) => {
           capacity: event.capacity,
           seatsFilled: toPercent(event.registrationCount, event.capacity),
           attended: attendance?.attended ?? null,
+          waitlistCount: event.waitlistCount,
+          rating: summarize(ratings.filter(({ _id }) => _id.equals(event._id))),
           attendanceRate: attendance ? toPercent(attendance.attended, attendance.registered) : null,
         };
       }),

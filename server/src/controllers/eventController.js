@@ -1,7 +1,10 @@
+import mongoose from 'mongoose';
 import { Event, EVENT_CATEGORIES } from '../models/Event.js';
 import { Registration } from '../models/Registration.js';
+import { WaitlistEntry } from '../models/WaitlistEntry.js';
 import { ApiError } from '../utils/ApiError.js';
 import { findOwnEvent } from '../utils/findOwnEvent.js';
+import { getPosition } from '../utils/waitlist.js';
 
 // _id breaks ties, so events with equal dates keep a fixed order across pages.
 const SORT_OPTIONS = {
@@ -19,7 +22,7 @@ const toPositiveInt = (value, fallback, max) => {
 // Makes characters such as ( and * match literally in a regular expression.
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Pick only the fields an organizer may set. organizer and status are never read from the client.
+// Pick only the fields an organizer may set. organizer, society and status are never read from the client.
 const pickEventFields = ({
   title,
   description,
@@ -74,7 +77,8 @@ export const getEvents = async (req, res) => {
       .sort(SORT_OPTIONS[sort])
       .skip((page - 1) * limit)
       .limit(limit)
-      .populate('organizer', 'name society'),
+      .populate('organizer', 'name')
+      .populate('society', 'name'),
     Event.countDocuments(filter),
   ]);
 
@@ -88,7 +92,9 @@ export const getEvents = async (req, res) => {
 };
 
 export const getEvent = async (req, res) => {
-  const event = await Event.findById(req.params.id).populate('organizer', 'name society');
+  const event = await Event.findById(req.params.id)
+    .populate('organizer', 'name')
+    .populate('society', 'name logoUrl');
 
   const isOwner = req.user && event?.organizer?._id.equals(req.user._id);
   const isAdmin = req.user?.role === 'admin';
@@ -98,11 +104,19 @@ export const getEvent = async (req, res) => {
     throw new ApiError(404, 'Event not found');
   }
 
-  const isRegistered =
-    req.user?.role === 'student' &&
-    Boolean(await Registration.exists({ event: event._id, student: req.user._id }));
+  let isRegistered = false;
+  let waitlistPosition = null;
+  if (req.user?.role === 'student') {
+    const own = { event: event._id, student: req.user._id };
+    const [registration, entry] = await Promise.all([
+      Registration.exists(own),
+      WaitlistEntry.findOne(own),
+    ]);
+    isRegistered = Boolean(registration);
+    if (entry) waitlistPosition = await getPosition(entry);
+  }
 
-  res.json({ success: true, event, isRegistered });
+  res.json({ success: true, event, isRegistered, waitlistPosition });
 };
 
 export const getMyEvents = async (req, res) => {
@@ -114,7 +128,12 @@ export const createEvent = async (req, res) => {
   const fields = pickEventFields(req.body);
   checkStartsInFuture(fields.startsAt);
 
-  const event = await Event.create({ ...fields, organizer: req.user._id, status: 'pending' });
+  const event = await Event.create({
+    ...fields,
+    organizer: req.user._id,
+    society: req.user.society,
+    status: 'pending',
+  });
   res.status(201).json({ success: true, event });
 };
 
@@ -148,10 +167,16 @@ export const updateEvent = async (req, res) => {
 export const deleteEvent = async (req, res) => {
   const event = await findOwnEvent(req.params.id, req.user);
 
-  const { deletedCount } = await Event.deleteOne({ _id: event._id, registrationCount: 0 });
-  if (deletedCount === 0) {
-    throw new ApiError(400, 'Events with registrations cannot be deleted');
-  }
+  await mongoose.connection.transaction(async (session) => {
+    const { deletedCount } = await Event.deleteOne(
+      { _id: event._id, registrationCount: 0 },
+      { session }
+    );
+    if (deletedCount === 0) {
+      throw new ApiError(400, 'Events with registrations cannot be deleted');
+    }
+    await WaitlistEntry.deleteMany({ event: event._id }, { session });
+  });
 
   res.json({ success: true, message: 'Event deleted' });
 };

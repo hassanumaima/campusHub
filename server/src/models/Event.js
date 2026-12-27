@@ -1,12 +1,8 @@
 import mongoose from 'mongoose';
+import { isWebLink } from '../utils/isWebLink.js';
 
 export const EVENT_CATEGORIES = ['Technical', 'Cultural', 'Sports', 'Workshop', 'Seminar', 'Social'];
 export const EVENT_STATUSES = ['pending', 'approved', 'rejected'];
-
-const isWebLink = (value) => {
-  if (!value) return true; // the poster is optional
-  return URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol);
-};
 
 const eventSchema = new mongoose.Schema(
   {
@@ -52,6 +48,12 @@ const eventSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    // Changed only together with a WaitlistEntry, see waitlistController and utils/waitlist.
+    waitlistCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     posterUrl: {
       type: String,
       cast: 'Poster link must be text',
@@ -64,6 +66,12 @@ const eventSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: [true, 'Organizer is required'],
+    },
+    // Copied from the organizer when the event is created. It stays if the organizer changes society later.
+    society: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Society',
+      required: [true, 'Society is required'],
     },
     status: {
       type: String,
@@ -91,5 +99,6 @@ eventSchema.virtual('isRegistrationOpen').get(function () {
 
 // The public listing filters by status and sorts by date.
 eventSchema.index({ status: 1, startsAt: 1 });
+eventSchema.index({ society: 1, startsAt: 1 });
 
 export const Event = mongoose.model('Event', eventSchema);

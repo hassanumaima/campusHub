@@ -25,6 +25,7 @@ export default function Navbar() {
   const links = [
     { to: '/', label: 'Home' },
     { to: '/events', label: 'Events' },
+    { to: '/societies', label: 'Societies' },
   ];
   if (user) links.push({ to: `/${user.role}`, label: 'Dashboard' });
   // While loading we do not know yet whether to show the guest links.

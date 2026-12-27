@@ -4,7 +4,11 @@ import { connectDB } from '../config/db.js';
 import { User } from '../models/User.js';
 import { Event } from '../models/Event.js';
 import { Registration } from '../models/Registration.js';
+import { Society } from '../models/Society.js';
+import { WaitlistEntry } from '../models/WaitlistEntry.js';
 import { generateCertificateId } from '../utils/codes.js';
+import { feedback } from './feedback.js';
+import { societies } from './societies.js';
 
 const PASSWORDS = {
   admin: 'Admin@123',
@@ -12,7 +16,7 @@ const PASSWORDS = {
   student: 'Student@123',
 };
 
-// The accounts used in the demo.
+// The accounts used in the demo. society is a name here, and seed() replaces it with the society's id.
 const users = [
   { name: 'Ayesha Khan', email: 'admin@campushub.test', role: 'admin' },
   { name: 'Bilal Ahmed', email: 'bilal@campushub.test', role: 'organizer', society: 'Computing Society' },
@@ -27,6 +31,13 @@ const users = [
 // More people, so that the lists and charts look like a real university.
 const moreUsers = [
   { name: 'Danish Qureshi', email: 'danish@campushub.test', role: 'organizer', society: 'Sports Society' },
+  { name: 'Hina Saeed', email: 'hina@campushub.test', role: 'organizer', society: 'Debating Society' },
+  {
+    name: 'Omar Farooq',
+    email: 'omar@campushub.test',
+    role: 'organizer',
+    society: 'Community Service Society',
+  },
   ...[
     ['Maryam Siddiqui', 'CS-2022-017'],
     ['Ahmed Hassan', 'CS-2022-024'],
@@ -67,7 +78,7 @@ const daysFromNow = (days, hour) => {
 const oneHourFromNow = () => new Date(Date.now() + 60 * 60 * 1000);
 
 // The four demo events come first. seed() relies on their order.
-const buildEvents = (computing, arts, sports) => [
+const buildEvents = (computing, arts, sports, debating, community) => [
   {
     title: 'Intro to Git and GitHub',
     description: 'A hands-on workshop covering commits, branches and pull requests for beginners.',
@@ -239,6 +250,46 @@ const buildEvents = (computing, arts, sports) => [
     organizer: computing._id,
     status: 'pending',
   },
+  {
+    title: 'Public Speaking Bootcamp',
+    description: 'Short exercises to help you plan a speech, control your nerves and speak without notes.',
+    category: 'Workshop',
+    venue: 'Seminar Hall B',
+    startsAt: daysFromNow(-14, 15),
+    capacity: 25,
+    organizer: debating._id,
+    status: 'approved',
+  },
+  {
+    title: 'Parliamentary Debate Trials',
+    description: 'Try out for the university debating team. Topics are announced 15 minutes before each round.',
+    category: 'Seminar',
+    venue: 'Moot Court Room',
+    startsAt: daysFromNow(13, 15),
+    capacity: 24,
+    organizer: debating._id,
+    status: 'approved',
+  },
+  {
+    title: 'Tree Plantation Day',
+    description: 'Help us plant native saplings along the university road. Tools and refreshments are provided.',
+    category: 'Social',
+    venue: 'Main Gate',
+    startsAt: daysFromNow(-9, 8),
+    capacity: 40,
+    organizer: community._id,
+    status: 'approved',
+  },
+  {
+    title: 'Blood Donation Drive',
+    description: 'Donate blood with the help of a visiting hospital team. Every donation can help three patients.',
+    category: 'Social',
+    venue: 'Health Center',
+    startsAt: daysFromNow(7, 10),
+    capacity: 60,
+    organizer: community._id,
+    status: 'approved',
+  },
 ];
 
 const seed = async () => {
@@ -249,24 +300,47 @@ const seed = async () => {
   await connectDB();
 
   // Wait for the unique indexes to exist before inserting anything.
-  await Promise.all([User.init(), Event.init(), Registration.init()]);
+  const models = [User, Society, Event, Registration, WaitlistEntry];
+  await Promise.all(models.map((model) => model.init()));
+  await Promise.all(models.map((model) => model.deleteMany()));
 
-  await Promise.all([User.deleteMany(), Event.deleteMany(), Registration.deleteMany()]);
+  const savedSocieties = await Society.create(societies, { ordered: true });
+  const findSociety = (name) => savedSocieties.find((society) => society.name === name)?._id;
 
   // create() runs the password hashing hook. insertMany() would skip it.
   const createUsers = (list) =>
     User.create(
-      list.map((user) => ({ ...user, password: PASSWORDS[user.role] })),
+      list.map((user) => ({
+        ...user,
+        society: findSociety(user.society),
+        password: PASSWORDS[user.role],
+      })),
       { ordered: true }
     );
   // One after the other, so that the demo accounts are the newest and lead the admin's user list.
-  const [sports, ...classmates] = await createUsers(moreUsers);
+  const [sports, debating, community, ...classmates] = await createUsers(moreUsers);
   const [, computing, arts, ...demoStudents] = await createUsers(users);
   const [ali, fatima, hamza, zainab, usman] = demoStudents;
 
-  const events = await Event.create(buildEvents(computing, arts, sports), { ordered: true });
+  const organizers = [computing, arts, sports, debating, community];
+  const events = await Event.create(
+    buildEvents(...organizers).map((event) => ({
+      ...event,
+      society: organizers.find(({ _id }) => _id === event.organizer).society,
+    })),
+    { ordered: true }
+  );
   const [gitWorkshop, hackathon, openMic, quizNight] = events;
   const findEvent = (title) => events.find((event) => event.title === title);
+
+  // The feedback of the student with this index, a few hours after the event.
+  const toFeedback = (event, index) => {
+    const entry = feedback[event.title]?.[index];
+    if (!entry) return {};
+    const [rating, comment] = entry;
+    const ratedAt = new Date(event.startsAt.getTime() + (3 + index) * 60 * 60 * 1000);
+    return { rating, comment, ratedAt };
+  };
 
   // Registers these students. The first attendedCount of them are marked as attended.
   const register = (event, students, attendedCount = 0) =>
@@ -282,6 +356,7 @@ const seed = async () => {
         attendedAt: new Date(event.startsAt.getTime() + index * 60 * 1000),
         certificateId: generateCertificateId(),
       }),
+      ...toFeedback(event, index),
     }));
 
   // Takes a different group of classmates for each event. slice(start, end)
@@ -295,23 +370,55 @@ const seed = async () => {
     ...register(findEvent('Inter-Department Futsal Cup'), classmates.slice(1, 13), 10),
     ...register(findEvent('Badminton Doubles Championship'), classmates.slice(8, 14)),
     ...register(findEvent('Women in Technology Panel'), classmates.slice(0, 8)),
-    ...register(findEvent('UI Design with Figma'), classmates.slice(1, 15)),
+    ...register(findEvent('UI Design with Figma'), [hamza, ...classmates.slice(1, 16)]), // full, with a waitlist
     ...register(findEvent('Charity Bake Sale'), classmates.slice(11, 16)),
     ...register(findEvent('Qawwali Night'), classmates.slice(0, 19)),
     ...register(findEvent('Old City Photography Walk'), classmates.slice(4, 13)),
+    ...register(findEvent('Public Speaking Bootcamp'), classmates.slice(2, 14), 10),
+    ...register(findEvent('Parliamentary Debate Trials'), classmates.slice(5, 16)),
+    ...register(findEvent('Tree Plantation Day'), classmates.slice(0, 16), 13),
+    ...register(findEvent('Blood Donation Drive'), [fatima, ...classmates.slice(3, 17)]),
   ]);
 
-  // Keep each event's stored count in step with its registrations.
+  // If Hamza cancels, Zainab gets the seat. Each student joined a minute after the one before.
+  const waiting = [zainab, usman, classmates[17], classmates[0]];
+  const joinedAt = Date.now() - 60 * 60 * 1000;
+  await WaitlistEntry.insertMany(
+    waiting.map((student, index) => ({
+      event: findEvent('UI Design with Figma')._id,
+      student: student._id,
+      createdAt: new Date(joinedAt + index * 60 * 1000),
+    }))
+  );
+
+  // Ali follows two societies. The other students follow one or two each.
+  const follow = (student, names) =>
+    User.updateOne({ _id: student._id }, { followedSocieties: names.map(findSociety) });
+  await Promise.all([
+    follow(ali, ['Computing Society', 'Debating Society']),
+    follow(fatima, ['Community Service Society']),
+    follow(zainab, ['Computing Society', 'Arts and Culture Society']),
+    ...classmates.map((student, index) => {
+      const first = societies[index % societies.length].name;
+      const second = societies[(index * index + 1) % 3].name;
+      return follow(student, first === second ? [first] : [first, second]);
+    }),
+  ]);
+
+  // Keep each event's stored counts in step with its registrations and waitlist.
   await Promise.all(
     events.map(async (event) => {
-      const registrationCount = await Registration.countDocuments({ event: event._id });
-      await Event.updateOne({ _id: event._id }, { registrationCount });
+      const [registrationCount, waitlistCount] = await Promise.all([
+        Registration.countDocuments({ event: event._id }),
+        WaitlistEntry.countDocuments({ event: event._id }),
+      ]);
+      await Event.updateOne({ _id: event._id }, { registrationCount, waitlistCount });
     })
   );
 
   const userCount = users.length + moreUsers.length;
   console.log(
-    `\nSeeded ${userCount} users, ${events.length} events and ${registrations.length} registrations.`
+    `\nSeeded ${userCount} users, ${societies.length} societies, ${events.length} events and ${registrations.length} registrations.`
   );
   console.log('\nDemo login credentials (other accounts use the same password for their role):');
   console.table(

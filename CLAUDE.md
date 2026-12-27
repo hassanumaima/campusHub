@@ -10,6 +10,9 @@ It must be easy to demo and explain in a viva: keep it clean, simple and well st
 - Students browse, search and register for approved events (limited seats) and get a ticket code with QR
 - Organizers mark attendance by ticket code; attended students download a certificate
 - Dashboards with basic stats
+- Societies have public profiles that students can follow
+- Full events have a waitlist that gives out freed seats automatically
+- Students who attended can rate and comment on an event
 
 ## Stack
 
@@ -25,6 +28,7 @@ It must be easy to demo and explain in a viva: keep it clean, simple and well st
 - [x] 4. React pages: event listing, details, registration, forms
 - [x] 5. Ticket QR, attendance, certificate
 - [x] 6. Dashboards, UI polish, error handling, validation
+- [x] 8. Societies, waitlist, feedback (done before 7)
 - [ ] 7. Deployment, testing, demo data, README
 
 ## Folder structure
@@ -34,14 +38,16 @@ server/src/
   server.js      connects to the database, then starts listening
   app.js         Express setup: middleware, routes, error handling
   config/        env.js (loads and checks .env), db.js (MongoDB connection)
-  models/        User, Event, Registration
+  models/        User, Society, Event, Registration, WaitlistEntry
   controllers/   request logic, one file per resource
   routes/        URL to controller mapping, one file per resource
   middleware/    auth (protect, optionalAuth, authorize), requireFields, validateId, rateLimiter,
                  notFound, errorHandler
   utils/         ApiError, authCookie (sign JWT, set and clear cookie), codes (ticket codes,
-                 certificate IDs), findOwnEvent, toCsv
-  seed/          seed.js (npm run seed)
+                 certificate IDs), findOwnEvent, toCsv, isWebLink, waitlist (fillFreeSeats, getPosition),
+                 ratings (averages)
+  seed/          seed.js (npm run seed), societies.js and feedback.js (its texts),
+                 migrate.js (npm run migrate, turns the old society text into Society documents)
 client/src/
   main.jsx       entry point
   App.jsx        all routes
@@ -53,14 +59,17 @@ client/src/
   components/    layout: Layout, Navbar, Footer
                  route guards: ProtectedRoute, GuestRoute
                  shared UI: FormField, Alert, Loading, Skeleton, EmptyState, ErrorBoundary, ConfirmBox,
-                 Tabs, StatCard, CountUp, Bar, BarChart, StatusBadge, Pagination, Icon, SuccessTick
+                 Tabs, StatCard, CountUp, Bar, BarChart, StatusBadge, Pagination, Icon, SuccessTick, Stars
                  home: HomeStats, HowItWorks
-                 events: FeaturedEvent, EventGrid, EventCard, EventPoster, SeatsLabel, RegisterPanel
-                 student: RegistrationItem, NewTicket, Confetti, Certificate
+                 events: FeaturedEvent, EventGrid, EventCard, EventPoster, SeatsLabel, RegisterPanel, WaitlistPanel,
+                 FeedbackSection, FeedbackForm
+                 societies: SocietyCard, SocietyLogo, FollowButton
+                 student: WaitlistItems, FollowedEvents, RegistrationItem, NewTicket, Confetti, Certificate
                  organizer: OrganizerOverview, OrganizerEvents, EventForm, MyEventItem, AttendanceTable
                  admin: AdminOverview, PendingEvents, PendingEventItem, UsersPanel, UsersTable,
-                 CreateOrganizerForm
-  utils/         dates.js, format.js, motion.js (all animation settings), eventCategories.js (keep in sync with the Event model)
+                 AssignSociety, CreateOrganizerForm, SocietiesPanel, SocietyForm
+  utils/         dates.js, format.js, motion.js (all animation settings), eventCategories.js and
+                 societyCategories.js (keep in sync with the models)
   pages/         one component per route
 ```
 
@@ -90,8 +99,9 @@ client/src/
 - `posterUrl` is optional and must be an http or https link. `EventPoster` shows a category poster without one.
 - `seatsLeft` and `isRegistrationOpen` are virtuals on the Event model. They are calculated, not stored.
 - Seed: the Git workshop (past, two students attended) is for the certificate demo, Open Mic Night (one seat left)
-  for limited seats, and Tech Quiz Night (starts one hour after the seed runs) for live attendance. Keep these three
-  and the demo accounts as they are. Three more past events give the statistics some history.
+  for limited seats, Tech Quiz Night (starts one hour after the seed runs) for live attendance, and UI Design with
+  Figma (full, Zainab then Usman first in line, Hamza registered) for the waitlist. Ali has not rated the Git workshop,
+  so feedback can be shown live. Keep these and the demo accounts as they are.
 - The seed must keep printing the ticket codes and certificate IDs of the demo students. Names and events must look
   like real university data.
 
@@ -106,6 +116,32 @@ client/src/
 - Changing capacity and deleting an event also check `registrationCount` inside the query itself.
 - Cancelling deletes the registration and frees the seat. It is blocked after the event starts or once attended.
 - If an approved event is edited, registered students keep their seats while it waits for re-approval.
+
+## Society rules
+
+- `User.society` (organizers) and `Event.society` are links to a Society. Creating an event copies the organizer's
+  society. It is never read from the client, and it stays when the organizer is moved, so certificates stay correct.
+- Only admins create and edit societies and assign organizers. Society names are unique, ignoring upper and lower case.
+- Follows are ids in `User.followedSocieties`, changed only with `$addToSet` and `$pull`.
+
+## Waitlist rules
+
+- Joining needs a full, approved, upcoming event. The order is `createdAt`, then `_id`. The position is calculated.
+- `fillFreeSeats` is the only place that gives seats to the waitlist. Call it in the transaction that freed the seat,
+  after that transaction has changed the event. An approved event never has both free seats and a waitlist, so nobody
+  can jump the queue.
+- It runs after a cancellation and after an approval. A raised capacity needs re-approval, so the seats are given out
+  when the admin approves. It does nothing for unapproved or started events.
+- `Event.waitlistCount` changes together with the WaitlistEntry in a transaction. Joining changes the event first, so
+  simultaneous requests for the same event wait for each other.
+- `Registration.fromWaitlist` shows "You got a seat" on the student dashboard.
+
+## Feedback rules
+
+- `rating`, `comment` and `ratedAt` are fields of the Registration, so there is one per student and event.
+- Only attended students, once the event has started. The check is in the update filter (`attended: true`).
+- Undoing attendance hides the feedback, marking it again brings it back.
+- Public replies contain first names only: no full names, emails or ids. Organizers see the same.
 
 ## Attendance and certificate rules
 
@@ -122,7 +158,8 @@ client/src/
 
 ## Statistics
 
-- `statsController` calculates everything on request. Nothing is stored except `registrationCount`.
+- `statsController` calculates everything on request. Nothing is stored except `registrationCount` and
+  `waitlistCount`.
 - Attendance rate = attended / registered, only for approved events that have started. `null` means no data yet.
 - Charts are plain HTML bars in the primary color, with the number written next to each bar. No chart library.
 
@@ -157,7 +194,8 @@ client/src/
 
 ## Commands
 
-- `server/`: `npm run dev`, `npm start`, `npm run seed` (deletes existing data first)
+- `server/`: `npm run dev`, `npm start`, `npm run seed` (deletes existing data first), `npm run migrate` (keeps data, safe to
+  run twice)
 - `client/`: `npm run dev`, `npm run build`
 
 ## Coding rules

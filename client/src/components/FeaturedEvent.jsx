@@ -29,7 +29,7 @@ export default function FeaturedEvent({ event }) {
         <p className="mt-1.5 flex items-start gap-2 text-slate-600">
           <Icon name="pin" className="mt-1 size-4 text-primary-600" />
           <span className="min-w-0 break-words">
-            {event.venue}, with {event.organizer?.society}
+            {event.venue}, with {event.society?.name}
           </span>
         </p>
         <div className="mt-5 flex items-center gap-5">
