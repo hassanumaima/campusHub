@@ -1,3 +1,4 @@
+import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios.js';
@@ -49,10 +50,13 @@ export default function RegistrationItem({ registration, onCancelled }) {
             {formatDateTime(event.startsAt)}, {event.venue}
           </p>
         </div>
-        <p className="shrink-0 text-sm text-slate-500">
-          Ticket code{' '}
+        <div className="shrink-0 text-sm text-slate-500 sm:text-center">
+          {!hasStarted && (
+            <QRCodeSVG value={ticketCode} size={112} title={`QR code for ticket ${ticketCode}`} className="mb-2 sm:mx-auto" />
+          )}
+          Ticket code
           <span className="block font-mono text-base font-semibold text-slate-900">{ticketCode}</span>
-        </p>
+        </div>
       </div>
 
       {!hasStarted && statusNotes[event.status] && (
@@ -63,6 +67,16 @@ export default function RegistrationItem({ registration, onCancelled }) {
       {hasStarted && (
         <p className={`text-sm font-medium ${attended ? 'text-green-800' : 'text-slate-500'}`}>
           {attended ? 'Attended' : 'Not marked as attended'}
+        </p>
+      )}
+      {hasStarted && attended && (
+        <Link to={`/student/certificates/${registration._id}`} className="btn-small inline-block">
+          View certificate
+        </Link>
+      )}
+      {!hasStarted && attended && (
+        <p className="text-sm font-medium text-green-800">
+          Attendance marked. Your certificate will be available once the event starts.
         </p>
       )}
 

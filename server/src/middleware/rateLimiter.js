@@ -20,3 +20,9 @@ export const registerLimiter = rateLimit({
   limit: 20,
   handler: tooManyRequests,
 });
+
+export const verifyLimiter = rateLimit({
+  windowMs: 15 * MINUTE,
+  limit: 60,
+  handler: tooManyRequests,
+});

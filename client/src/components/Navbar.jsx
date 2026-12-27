@@ -35,7 +35,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="border-b border-slate-200 bg-white print:hidden">
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between px-4 py-3 sm:px-6">
         <Link to="/" onClick={closeMenu} className="text-lg font-bold text-primary-700">
           CampusHub

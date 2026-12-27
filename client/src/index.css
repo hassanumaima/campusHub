@@ -18,6 +18,13 @@
 }
 
 @layer components {
+  /* A4 landscape proportions on screen, the real size on paper. */
+  .certificate {
+    aspect-ratio: 297 / 210;
+    print-color-adjust: exact;
+    @apply w-full print:h-[209.5mm] print:w-[297mm];
+  }
+
   .btn-primary {
     @apply inline-block rounded-md bg-primary-600 px-5 py-2.5 font-medium text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60;
   }

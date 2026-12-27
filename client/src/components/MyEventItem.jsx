@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { formatDateTime, isPast } from '../utils/dates.js';
 import StatusBadge from './StatusBadge.jsx';
 
@@ -22,7 +23,12 @@ export default function MyEventItem({ event, onEdit, onDelete }) {
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {event.status === 'approved' && (
+          <Link to={`/organizer/events/${event._id}/attendance`} className="btn-small">
+            Attendance
+          </Link>
+        )}
         {hasStarted ? (
           <span className="text-sm text-slate-500">Past event</span>
         ) : (

@@ -1,6 +1,7 @@
 import { Event, EVENT_CATEGORIES } from '../models/Event.js';
 import { Registration } from '../models/Registration.js';
 import { ApiError } from '../utils/ApiError.js';
+import { findOwnEvent } from '../utils/findOwnEvent.js';
 
 // _id breaks ties, so events with equal dates keep a fixed order across pages.
 const SORT_OPTIONS = {
@@ -40,15 +41,6 @@ const pickEventFields = ({
 const checkStartsInFuture = (startsAt) => {
   if (Number.isNaN(startsAt.getTime())) throw new ApiError(400, 'Start date is not valid');
   if (startsAt <= new Date()) throw new ApiError(400, 'Start date must be in the future');
-};
-
-const findOwnEvent = async (eventId, user) => {
-  const event = await Event.findById(eventId);
-  if (!event) throw new ApiError(404, 'Event not found');
-  if (!event.organizer.equals(user._id)) {
-    throw new ApiError(403, 'You can only change your own events');
-  }
-  return event;
 };
 
 export const getEvents = async (req, res) => {
@@ -126,6 +118,9 @@ export const createEvent = async (req, res) => {
 export const updateEvent = async (req, res) => {
   const event = await findOwnEvent(req.params.id, req.user);
   if (event.startsAt <= new Date()) throw new ApiError(400, 'Past events cannot be edited');
+  if (await Registration.exists({ event: event._id, attended: true })) {
+    throw new ApiError(400, 'This event cannot be edited because attendance has started');
+  }
 
   const fields = pickEventFields(req.body);
   checkStartsInFuture(fields.startsAt);

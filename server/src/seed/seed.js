@@ -4,6 +4,7 @@ import { connectDB } from '../config/db.js';
 import { User } from '../models/User.js';
 import { Event } from '../models/Event.js';
 import { Registration } from '../models/Registration.js';
+import { generateCertificateId } from '../utils/codes.js';
 
 const PASSWORDS = {
   admin: 'Admin@123',
@@ -23,13 +24,15 @@ const users = [
 ];
 
 // Dates are relative to the day the seed runs. Only the Git workshop is in the past,
-// so that attendance and certificates can be demoed. Every other event is upcoming.
+// for the certificate demo. Tech Quiz Night starts in one hour, for the live attendance demo.
 const daysFromNow = (days, hour) => {
   const date = new Date();
   date.setDate(date.getDate() + days);
   date.setHours(hour, 0, 0, 0);
   return date;
 };
+
+const oneHourFromNow = () => new Date(Date.now() + 60 * 60 * 1000);
 
 const buildEvents = (computing, arts) => [
   {
@@ -60,6 +63,16 @@ const buildEvents = (computing, arts) => [
     startsAt: daysFromNow(14, 18),
     capacity: 3, // small on purpose, to demo limited seats
     organizer: arts._id,
+    status: 'approved',
+  },
+  {
+    title: 'Tech Quiz Night',
+    description: 'Teams of two compete in quick rounds on programming, gadgets and tech history.',
+    category: 'Technical',
+    venue: 'Seminar Hall B',
+    startsAt: oneHourFromNow(),
+    capacity: 40,
+    organizer: computing._id,
     status: 'approved',
   },
   {
@@ -108,24 +121,31 @@ const seed = async () => {
   await Promise.all([User.deleteMany(), Event.deleteMany(), Registration.deleteMany()]);
 
   // create() runs the password hashing hook. insertMany() would skip it.
-  const [, computing, arts, ali, fatima, hamza, zainab] = await User.create(
+  const [, computing, arts, ali, fatima, hamza, zainab, usman] = await User.create(
     users.map((user) => ({ ...user, password: PASSWORDS[user.role] })),
     { ordered: true }
   );
 
-  const [gitWorkshop, hackathon, openMic] = await Event.create(buildEvents(computing, arts), {
-    ordered: true,
-  });
+  const events = await Event.create(buildEvents(computing, arts), { ordered: true });
+  const [gitWorkshop, hackathon, openMic, quizNight] = events;
 
-  const attended = { attended: true, attendedAt: gitWorkshop.startsAt };
+  const attended = () => ({
+    attended: true,
+    attendedAt: gitWorkshop.startsAt,
+    certificateId: generateCertificateId(),
+  });
   const registrations = await Registration.create([
-    { event: gitWorkshop._id, student: ali._id, ...attended },
-    { event: gitWorkshop._id, student: fatima._id, ...attended },
+    { event: gitWorkshop._id, student: ali._id, ...attended() },
+    { event: gitWorkshop._id, student: fatima._id, ...attended() },
     { event: gitWorkshop._id, student: hamza._id },
     { event: hackathon._id, student: ali._id },
     { event: hackathon._id, student: zainab._id },
     { event: openMic._id, student: fatima._id },
     { event: openMic._id, student: hamza._id },
+    { event: quizNight._id, student: ali._id },
+    { event: quizNight._id, student: fatima._id },
+    { event: quizNight._id, student: zainab._id },
+    { event: quizNight._id, student: usman._id },
   ]);
 
   // Keep each event's stored count in step with its registrations.
@@ -133,11 +153,21 @@ const seed = async () => {
     await Event.updateOne({ _id: event }, { $inc: { registrationCount: 1 } });
   }
 
-  console.log(`\nSeeded ${users.length} users, 6 events and ${registrations.length} registrations.`);
+  console.log(`\nSeeded ${users.length} users, ${events.length} events and ${registrations.length} registrations.`);
   console.log('\nDemo login credentials:');
   console.table(
     users.map(({ role, email }) => ({ role, email, password: PASSWORDS[role] }))
   );
+
+  // For typing in during the attendance and verification demos.
+  const describe = ({ event, student, ticketCode, certificateId = '' }) => ({
+    event: events.find(({ _id }) => _id.equals(event)).title,
+    student: [ali, fatima, hamza, zainab, usman].find(({ _id }) => _id.equals(student)).name,
+    ticketCode,
+    certificateId,
+  });
+  console.log('\nTicket codes and certificate IDs:');
+  console.table(registrations.map(describe));
 };
 
 try {

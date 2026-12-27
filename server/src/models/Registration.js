@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { generateTicketCode } from '../utils/generateTicketCode.js';
+import { generateTicketCode } from '../utils/codes.js';
 
 const registrationSchema = new mongoose.Schema(
   {
@@ -26,6 +26,12 @@ const registrationSchema = new mongoose.Schema(
     attendedAt: {
       type: Date,
       default: null,
+    },
+    // Created when attendance is first marked. sparse: the unique index skips registrations without one.
+    certificateId: {
+      type: String,
+      unique: true,
+      sparse: true,
     },
   },
   { timestamps: true }

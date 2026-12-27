@@ -44,6 +44,7 @@ export const registerForEvent = async (req, res) => {
 
 export const getMyRegistrations = async (req, res) => {
   const registrations = await Registration.find({ student: req.user._id })
+    .select('-certificateId')
     .sort({ createdAt: -1 })
     .populate('event', 'title category venue startsAt status');
   res.json({ success: true, registrations });

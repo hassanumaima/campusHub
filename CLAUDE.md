@@ -13,7 +13,7 @@ It must be easy to demo and explain in a viva: keep it clean, simple and well st
 
 ## Stack
 
-- Client: React (Vite), React Router, Tailwind CSS v4, Axios, JavaScript (no TypeScript)
+- Client: React (Vite), React Router, Tailwind CSS v4, Axios, qrcode.react, JavaScript (no TypeScript)
 - Server: Node.js, Express 5, MongoDB Atlas with Mongoose 9, MVC
 - Auth: JWT in an httpOnly cookie, bcryptjs, express-rate-limit
 
@@ -23,7 +23,7 @@ It must be easy to demo and explain in a viva: keep it clean, simple and well st
 - [x] 2. Authentication and role-based authorization
 - [x] 3. Event REST APIs and admin approval
 - [x] 4. React pages: event listing, details, registration, forms
-- [ ] 5. Ticket QR, attendance, certificate
+- [x] 5. Ticket QR, attendance, certificate
 - [ ] 6. Dashboards, UI polish, error handling, validation
 - [ ] 7. Deployment, testing, demo data, README
 
@@ -39,7 +39,8 @@ server/src/
   routes/        URL to controller mapping, one file per resource
   middleware/    auth (protect, optionalAuth, authorize), requireFields, validateId, rateLimiter,
                  notFound, errorHandler
-  utils/         ApiError, authCookie (sign JWT, set and clear cookie), generateTicketCode
+  utils/         ApiError, authCookie (sign JWT, set and clear cookie), codes (ticket codes,
+                 certificate IDs), findOwnEvent, toCsv
   seed/          seed.js (npm run seed)
 client/src/
   main.jsx       entry point
@@ -52,8 +53,8 @@ client/src/
                  route guards: ProtectedRoute, GuestRoute
                  shared UI: FormField, Alert, Loading, StatusBadge, Pagination
                  events: EventGrid, EventCard, EventPoster, SeatsLabel, RegisterPanel
-                 student: RegistrationItem
-                 organizer: EventForm, MyEventItem
+                 student: RegistrationItem, Certificate
+                 organizer: EventForm, MyEventItem, AttendanceTable
                  admin: PendingEvents, PendingEventItem, CreateOrganizerForm, UsersTable
   utils/         dates.js, eventCategories.js (keep in sync with the Event model)
   pages/         one component per route
@@ -75,14 +76,15 @@ client/src/
 - `startsAt` must be in the future when creating or editing. This check is in the controller, not the model,
   because past events must still be saved (the seed has one).
 - Editing an approved or rejected event sends it back to `pending` and clears `rejectionReason`.
-- Past events cannot be edited. Capacity cannot go below `registrationCount`.
+- Past events, and events where attendance has been marked, cannot be edited. Capacity cannot go below `registrationCount`.
 - Events with registrations cannot be deleted.
 - Only pending events can be reviewed. Rejecting needs a reason. An event that has started cannot be approved.
 - Unapproved events return 404 to everyone except their organizer and admins.
 - `posterUrl` is optional and must be an http or https link. `EventPoster` shows a category poster without one.
 - `seatsLeft` and `isRegistrationOpen` are virtuals on the Event model. They are calculated, not stored.
 - Seed: only the Git workshop is in the past (approved, two students attended) for the certificate demo.
-  All other events must stay in the future.
+  All other events must stay in the future. Tech Quiz Night starts one hour after the seed runs, for the live
+  attendance demo.
 
 ## Registration rules
 
@@ -95,6 +97,19 @@ client/src/
 - Changing capacity and deleting an event also check `registrationCount` inside the query itself.
 - Cancelling deletes the registration and frees the seat. It is blocked after the event starts or once attended.
 - If an approved event is edited, registered students keep their seats while it waits for re-approval.
+
+## Attendance and certificate rules
+
+- Only the event's organizer sees or changes attendance (403 for other organizers). Use `findOwnEvent`.
+- Marking needs an approved event and opens 2 hours before `startsAt`. There is no closing time.
+- Marking is one `findOneAndUpdate` with `attended: false` in the filter, so a ticket is never marked twice.
+- The attendance list and CSV never contain ticket codes or emails.
+- `certificateId` is created when attendance is first marked and kept if it is undone and marked again.
+- A certificate is valid only while `attended` is true and once the event has started.
+- Public verification returns only name, event, society, date and certificate ID.
+- The verification link and its QR code use `window.location.origin`, never a fixed address.
+- Build CSV files with `toCsv`, which protects against spreadsheet formula injection.
+- Certificates are print-ready HTML (A4 landscape), saved as PDF with the browser's print dialog.
 
 ## Deployment (Milestone 7)
 

@@ -3,7 +3,7 @@
 A University Society Event Management System built with the MERN stack.
 Students find and register for society events, organizers run them, and admins approve them.
 
-**Status:** Milestone 4 of 7 (event pages and student registration)
+**Status:** Milestone 5 of 7 (QR tickets, attendance and certificates)
 
 ## Tech stack
 
@@ -46,6 +46,9 @@ npm run seed   # deletes existing CampusHub data, then adds demo data
 npm run dev    # http://localhost:5000
 ```
 
+The seed also prints ticket codes and certificate IDs for the demo. It adds Tech Quiz Night, which starts one hour
+later, so attendance can be marked live. Run it again shortly before a demo.
+
 ### 3. Client
 
 In a second terminal:
@@ -81,8 +84,11 @@ Created by `npm run seed`.
 | `/`           | Everyone   | Next three upcoming events                                |
 | `/events`     | Everyone   | Search, filter, sort and page through events              |
 | `/events/:id` | Everyone   | Event details, students can register                      |
-| `/student`    | Students   | Upcoming and past registrations, ticket codes, cancelling |
+| `/student`    | Students   | Registrations, QR tickets, cancelling, certificates       |
+| `/student/certificates/:id` | Students | Certificate, print or save as PDF             |
 | `/organizer`  | Organizers | Create, edit and delete own events                        |
+| `/organizer/events/:id/attendance` | Organizers | Mark and undo attendance, download CSV |
+| `/verify`     | Everyone   | Check that a certificate ID is genuine                    |
 | `/admin`      | Admins     | Approve events, create organizers, list users             |
 
 ## API
@@ -103,6 +109,12 @@ Created by `npm run seed`.
 | POST   | `/api/events/:id/register`     | Student        | Register and get a ticket code                  |
 | GET    | `/api/registrations/mine`      | Student        | Own registrations with event details            |
 | DELETE | `/api/registrations/:id`       | Student        | Cancel own registration before the event starts |
+| GET    | `/api/events/:id/attendance`   | Event's owner  | Registered students and who attended            |
+| POST   | `/api/events/:id/attendance`   | Event's owner  | Mark attendance with a `ticketCode`             |
+| DELETE | `/api/events/:id/attendance/:registrationId` | Event's owner | Undo attendance                    |
+| GET    | `/api/events/:id/attendance.csv` | Event's owner | Download the attendance list                   |
+| GET    | `/api/registrations/:id/certificate` | Student  | Own certificate for an attended event           |
+| GET    | `/api/certificates/:certificateId` | Public     | Verify a certificate                            |
 | GET    | `/api/admin/events`            | Admin          | All events, optional `?status=` filter          |
 | PATCH  | `/api/admin/events/:id/status` | Admin          | Approve, or reject with a `reason`              |
 | GET    | `/api/admin/users`             | Admin          | List users, optional `?role=` filter            |
@@ -121,5 +133,6 @@ Filters for `GET /api/events`, all optional:
 | `page`     | Page number, default 1                                                     |
 | `limit`    | Events per page, default 9, at most 50                                     |
 
-Limits per IP address: 10 failed logins per 15 minutes and 20 registration attempts per hour.
+Limits per IP address: 10 failed logins per 15 minutes, 20 registration attempts per hour and
+60 certificate checks per 15 minutes.
 Restarting the server resets them.

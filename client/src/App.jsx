@@ -10,6 +10,9 @@ import Register from './pages/Register.jsx';
 import StudentDashboard from './pages/StudentDashboard.jsx';
 import OrganizerDashboard from './pages/OrganizerDashboard.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
+import Attendance from './pages/Attendance.jsx';
+import CertificatePage from './pages/CertificatePage.jsx';
+import Verify from './pages/Verify.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -19,6 +22,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="events" element={<Events />} />
         <Route path="events/:id" element={<EventDetails />} />
+        <Route path="verify/:certificateId?" element={<Verify />} />
 
         <Route element={<GuestRoute />}>
           <Route path="login" element={<Login />} />
@@ -27,9 +31,11 @@ export default function App() {
 
         <Route element={<ProtectedRoute role="student" />}>
           <Route path="student" element={<StudentDashboard />} />
+          <Route path="student/certificates/:id" element={<CertificatePage />} />
         </Route>
         <Route element={<ProtectedRoute role="organizer" />}>
           <Route path="organizer" element={<OrganizerDashboard />} />
+          <Route path="organizer/events/:id/attendance" element={<Attendance />} />
         </Route>
         <Route element={<ProtectedRoute role="admin" />}>
           <Route path="admin" element={<AdminDashboard />} />
