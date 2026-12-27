@@ -27,11 +27,11 @@ export default function Home() {
           <m.div {...staggerOnLoad}>
             <m.h1
               variants={fadeUp}
-              className="text-4xl leading-tight font-extrabold tracking-tight text-balance text-primary-950 sm:text-6xl sm:leading-[1.05]"
+              className="text-4xl leading-tight font-extrabold tracking-tight text-balance text-accent-strong sm:text-6xl sm:leading-[1.05]"
             >
               Your seat at the next campus event
             </m.h1>
-            <m.p variants={fadeUp} className="mt-5 max-w-lg text-lg text-slate-700">
+            <m.p variants={fadeUp} className="mt-5 max-w-lg text-lg text-body">
               University societies post their workshops, matches and performances here. Pick one, reserve a seat and
               get your ticket right away.
             </m.p>
@@ -44,7 +44,7 @@ export default function Home() {
               </Link>
             </m.div>
             <m.div variants={fadeUp} className="mt-10">
-              <p className="text-sm font-semibold text-primary-950">Find events by category</p>
+              <p className="text-sm font-semibold text-accent-strong">Find events by category</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {EVENT_CATEGORIES.map((category) => (
                   <li key={category}>
@@ -57,7 +57,7 @@ export default function Home() {
             </m.div>
           </m.div>
 
-          {isLoading && <div className="h-96 rounded-2xl bg-white/60 motion-safe:animate-pulse" />}
+          {isLoading && <div className="h-96 rounded-2xl bg-surface/60 motion-safe:animate-pulse" />}
           {isReady && nextEvent && (
             <m.div variants={fadeUp} initial="hidden" animate="visible">
               <FeaturedEvent event={nextEvent} />
@@ -71,7 +71,7 @@ export default function Home() {
 
         <section>
           <m.div {...revealInView} className="mb-6 flex items-baseline justify-between gap-4">
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">Coming up after that</h2>
+            <h2 className="text-3xl font-extrabold tracking-tight text-heading">Coming up after that</h2>
             <Link to="/events" className="link shrink-0 text-sm">
               See all events
             </Link>

@@ -20,7 +20,7 @@ export default function WaitlistItems() {
       {data.waitlist.map(({ _id, event, position }) => (
         <li key={_id} className="card flex items-center justify-between gap-5 p-5">
           <div className="min-w-0">
-            <h3 className="font-semibold break-words text-slate-900">
+            <h3 className="font-semibold break-words text-heading">
               {/* Unapproved events are hidden from students, so there is no page to link to. */}
               {event.status === 'approved' ? (
                 <Link to={`/events/${event._id}`} className="hover:underline">
@@ -30,18 +30,18 @@ export default function WaitlistItems() {
                 event.title
               )}
             </h3>
-            <p className="mt-1 text-sm break-words text-slate-600">
+            <p className="mt-1 text-sm break-words text-muted">
               {formatDateTime(event.startsAt)}, {event.venue}
             </p>
             {event.status !== 'approved' && (
-              <p className="mt-2 text-sm text-amber-800">
+              <p className="mt-2 text-sm text-warning">
                 The organizer changed this event. Free seats are given out once it is approved again.
               </p>
             )}
           </div>
-          <p className="shrink-0 text-center text-sm text-slate-600">
+          <p className="shrink-0 text-center text-sm text-muted">
             Your place
-            <span className="block text-3xl font-extrabold text-primary-700">{position}</span>
+            <span className="block text-3xl font-extrabold text-accent">{position}</span>
           </p>
         </li>
       ))}

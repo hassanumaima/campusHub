@@ -24,7 +24,7 @@ export default function Login() {
         </button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-slate-600">
+      <p className="mt-5 text-center text-sm text-muted">
         New student?{' '}
         <Link to="/register" state={state} className="link">
           Create an account

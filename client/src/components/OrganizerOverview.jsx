@@ -57,12 +57,12 @@ export default function OrganizerOverview() {
 
       <section>
         <h2 className="section-title">Results per event</h2>
-        <ul className="card mt-4 divide-y divide-slate-200">
+        <ul className="card mt-4 divide-y divide-line">
           {events.map((event, index) => (
             <li key={event._id} className="grid gap-x-8 gap-y-3 p-5 sm:grid-cols-[1fr_14rem_9rem] sm:items-center">
               <div className="min-w-0">
-                <h3 className="font-semibold break-words text-slate-900">{event.title}</h3>
-                <p className="mt-0.5 text-sm text-slate-600">{formatDateTime(event.startsAt)}</p>
+                <h3 className="font-semibold break-words text-heading">{event.title}</h3>
+                <p className="mt-0.5 text-sm text-muted">{formatDateTime(event.startsAt)}</p>
                 {event.rating.count > 0 && (
                   <Link to={`/events/${event._id}#feedback`} className="link mt-2 inline-flex items-center gap-2 text-sm">
                     <Stars rating={event.rating.average} className="size-4" />
@@ -70,24 +70,24 @@ export default function OrganizerOverview() {
                   </Link>
                 )}
                 {event.waitlistCount > 0 && event.attended === null && (
-                  <p className="mt-1 text-sm font-medium text-primary-700">{event.waitlistCount} on the waitlist</p>
+                  <p className="mt-1 text-sm font-medium text-accent">{event.waitlistCount} on the waitlist</p>
                 )}
               </div>
               <div>
-                <p className="mb-1.5 flex justify-between gap-3 text-sm text-slate-600">
+                <p className="mb-1.5 flex justify-between gap-3 text-sm text-muted">
                   <span>
                     {event.registrations} of {event.capacity} seats filled
                   </span>
-                  <span className="font-semibold text-slate-900">{formatPercent(event.seatsFilled)}</span>
+                  <span className="font-semibold text-heading">{formatPercent(event.seatsFilled)}</span>
                 </p>
                 <Bar percent={event.seatsFilled} delay={index * 60} />
               </div>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-muted">
                 {event.attendanceRate === null ? (
                   event.attended === null ? 'Not started yet' : 'No registrations'
                 ) : (
                   <>
-                    <span className="font-semibold text-slate-900">{event.attendanceRate}% attended</span>
+                    <span className="font-semibold text-heading">{event.attendanceRate}% attended</span>
                     <br />
                     {event.attended} of {event.registrations} students
                   </>

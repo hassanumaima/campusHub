@@ -36,15 +36,15 @@ export default function PendingEventItem({ event, onReviewed }) {
   return (
     <li className="space-y-3 card p-5">
       <div>
-        <h3 className="font-semibold break-words text-slate-900">{event.title}</h3>
-        <p className="mt-1 text-sm break-words text-slate-600">
+        <h3 className="font-semibold break-words text-heading">{event.title}</h3>
+        <p className="mt-1 text-sm break-words text-muted">
           {event.society?.name}, by {event.organizer?.name}
         </p>
-        <p className="text-sm break-words text-slate-600">
+        <p className="text-sm break-words text-muted">
           {event.category}, {formatDateTime(event.startsAt)}, {event.venue}, {event.capacity} seats
         </p>
         {event.waitlistCount > 0 && (
-          <p className="mt-1 text-sm font-medium text-primary-700">
+          <p className="mt-1 text-sm font-medium text-accent">
             On the waitlist: {event.waitlistCount}. Free seats go to them when you approve.
           </p>
         )}
@@ -65,7 +65,7 @@ export default function PendingEventItem({ event, onReviewed }) {
             hint="The organizer will see this."
           />
           <div className="flex gap-2">
-            <button type="submit" disabled={isSubmitting} className="btn-small text-red-700">
+            <button type="submit" disabled={isSubmitting} className="btn-small text-danger">
               {isSubmitting ? 'Rejecting...' : 'Reject event'}
             </button>
             <button type="button" onClick={() => setIsRejecting(false)} className="btn-small">
@@ -79,7 +79,7 @@ export default function PendingEventItem({ event, onReviewed }) {
             type="button"
             disabled={isApproving}
             onClick={handleApprove}
-            className="btn-small text-green-800"
+            className="btn-small text-success"
           >
             {isApproving ? 'Approving...' : 'Approve'}
           </button>
@@ -87,7 +87,7 @@ export default function PendingEventItem({ event, onReviewed }) {
             type="button"
             disabled={isApproving}
             onClick={() => setIsRejecting(true)}
-            className="btn-small text-red-700"
+            className="btn-small text-danger"
           >
             Reject
           </button>

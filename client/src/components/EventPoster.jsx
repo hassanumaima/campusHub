@@ -30,7 +30,7 @@ export default function EventPoster({ event, className = '' }) {
         alt={`Poster for ${event.title}`}
         loading="lazy"
         onError={() => setFailedUrl(event.posterUrl)}
-        className={`w-full bg-slate-200 object-cover ${className}`}
+        className={`poster w-full bg-skeleton object-cover ${className}`}
       />
     );
   }
@@ -39,7 +39,7 @@ export default function EventPoster({ event, className = '' }) {
   return (
     <div
       aria-hidden="true"
-      className={`flex w-full items-center justify-center bg-linear-to-br text-white ${colors} ${className}`}
+      className={`poster flex w-full items-center justify-center bg-linear-to-br text-white ${colors} ${className}`}
     >
       <svg viewBox="0 0 24 24" className="h-2/5 max-h-28" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d={icon} />

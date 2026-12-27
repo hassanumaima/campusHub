@@ -1,9 +1,9 @@
-import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDateTime, isPast } from '../utils/dates.js';
 import ConfirmBox from './ConfirmBox.jsx';
 import SuccessTick from './SuccessTick.jsx';
+import TicketQr from './TicketQr.jsx';
 
 const statusNotes = {
   pending: 'The organizer changed this event. Waiting for re-approval, your seat is kept.',
@@ -19,7 +19,7 @@ export default function RegistrationItem({ registration, onCancel }) {
     <li className="card flex flex-col gap-5 p-5 sm:flex-row sm:justify-between">
       <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
         <div className="min-w-0">
-          <h3 className="font-semibold break-words text-slate-900">
+          <h3 className="font-semibold break-words text-heading">
             {/* Unapproved events are hidden from students, so there is no page to link to. */}
             {event.status === 'approved' ? (
               <Link to={`/events/${event._id}`} className="hover:underline">
@@ -29,7 +29,7 @@ export default function RegistrationItem({ registration, onCancel }) {
               event.title
             )}
           </h3>
-          <p className="mt-1 text-sm break-words text-slate-600">
+          <p className="mt-1 text-sm break-words text-muted">
             {formatDateTime(event.startsAt)}, {event.venue}
           </p>
         </div>
@@ -41,11 +41,11 @@ export default function RegistrationItem({ registration, onCancel }) {
           </p>
         )}
         {!hasStarted && statusNotes[event.status] && (
-          <p className="text-sm text-amber-800">{statusNotes[event.status]}</p>
+          <p className="text-sm text-warning">{statusNotes[event.status]}</p>
         )}
 
         {hasStarted && (
-          <p className={`text-sm font-medium ${attended ? 'text-green-800' : 'text-slate-500'}`}>
+          <p className={`text-sm font-medium ${attended ? 'text-success' : 'text-muted'}`}>
             {attended ? 'Attended' : 'Not marked as attended'}
           </p>
         )}
@@ -60,13 +60,13 @@ export default function RegistrationItem({ registration, onCancel }) {
           </div>
         )}
         {!hasStarted && attended && (
-          <p className="text-sm font-medium text-green-800">
+          <p className="text-sm font-medium text-success">
             Attendance marked. Your certificate will be available once the event starts.
           </p>
         )}
 
         {!hasStarted && !attended && !isConfirming && (
-          <button type="button" onClick={() => setIsConfirming(true)} className="btn-small mt-auto text-red-700">
+          <button type="button" onClick={() => setIsConfirming(true)} className="btn-small mt-auto text-danger">
             Cancel registration
           </button>
         )}
@@ -81,17 +81,10 @@ export default function RegistrationItem({ registration, onCancel }) {
         )}
       </div>
 
-      <div className="shrink-0 border-t border-dashed border-slate-300 pt-5 text-sm text-slate-500 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5 sm:text-center">
-        {!hasStarted && (
-          <QRCodeSVG
-            value={ticketCode}
-            size={112}
-            title={`QR code for ticket ${ticketCode}`}
-            className="mb-2 sm:mx-auto"
-          />
-        )}
+      <div className="shrink-0 border-t border-dashed border-line-strong pt-5 text-sm text-muted sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5 sm:text-center">
+        {!hasStarted && <TicketQr ticketCode={ticketCode} size={112} className="mb-2 sm:mx-auto" />}
         Ticket code
-        <span className="block font-mono text-base font-semibold text-slate-900">{ticketCode}</span>
+        <span className="block font-mono text-base font-semibold text-heading">{ticketCode}</span>
       </div>
     </li>
   );

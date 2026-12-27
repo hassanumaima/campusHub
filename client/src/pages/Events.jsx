@@ -109,7 +109,7 @@ export default function Events() {
 
         {!isLoading && !error && events.length > 0 && (
           <>
-            <p className="mb-4 text-sm text-slate-600">
+            <p className="mb-4 text-sm text-muted">
               {total} {total === 1 ? 'event' : 'events'}
             </p>
             <EventGrid events={events} />

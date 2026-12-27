@@ -6,7 +6,7 @@ export default function FormField({ as: Field = 'input', label, name, id = name,
 
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="block text-sm font-medium text-body">
         {label}
       </label>
       <Field
@@ -15,11 +15,11 @@ export default function FormField({ as: Field = 'input', label, name, id = name,
         required
         aria-invalid={error ? true : undefined}
         aria-describedby={messageId}
-        className="field mt-1.5 w-full aria-invalid:border-red-600"
+        className="field mt-1.5 w-full aria-invalid:border-danger"
         {...fieldProps}
       />
       {(error || hint) && (
-        <p id={messageId} className={`mt-1.5 text-sm ${error ? 'text-red-700' : 'text-slate-500'}`}>
+        <p id={messageId} className={`mt-1.5 text-sm ${error ? 'text-danger' : 'text-muted'}`}>
           {error || hint}
         </p>
       )}

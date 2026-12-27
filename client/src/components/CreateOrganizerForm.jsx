@@ -20,7 +20,7 @@ export default function CreateOrganizerForm() {
     <form onSubmit={handleSubmit} noValidate className="card max-w-lg space-y-5 p-6">
       <div>
         <h2 className="section-title">Create organizer</h2>
-        <p className="mt-1 text-slate-600">Organizers can create events for their society.</p>
+        <p className="mt-1 text-muted">Organizers can create events for their society.</p>
       </div>
       {(formError || error) && <Alert>{formError || error}</Alert>}
 

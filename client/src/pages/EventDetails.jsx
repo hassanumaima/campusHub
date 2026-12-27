@@ -81,14 +81,14 @@ export default function EventDetails() {
           <dl className="space-y-3">
             {details.map(({ label, value }) => (
               <div key={label}>
-                <dt className="text-sm text-slate-500">{label}</dt>
-                <dd className="font-medium break-words text-slate-900">{value}</dd>
+                <dt className="text-sm text-muted">{label}</dt>
+                <dd className="font-medium break-words text-heading">{value}</dd>
               </div>
             ))}
             <div>
-              <dt className="text-sm text-slate-500">Seats</dt>
+              <dt className="text-sm text-muted">Seats</dt>
               <dd>
-                <SeatsLabel event={event} /> <span className="text-slate-600">({event.capacity} in total)</span>
+                <SeatsLabel event={event} /> <span className="text-muted">({event.capacity} in total)</span>
               </dd>
             </div>
           </dl>

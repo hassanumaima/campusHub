@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { slide } from '../utils/motion.js';
+import ThemeToggle from './ThemeToggle.jsx';
 
 const guestLinks = [
   { to: '/login', label: 'Log in' },
@@ -12,7 +13,7 @@ const guestLinks = [
 
 const linkClass = ({ isActive }) =>
   `relative block rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
-    isActive ? 'text-primary-700' : 'text-slate-600 hover:text-slate-900'
+    isActive ? 'text-accent' : 'text-muted hover:text-heading'
   }`;
 
 export default function Navbar() {
@@ -41,21 +42,24 @@ export default function Navbar() {
   };
 
   return (
-    <header className="relative z-10 border-b border-slate-200 bg-white shadow-sm shadow-primary-950/5 print:hidden">
-      <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between px-4 py-3 sm:px-6">
-        <Link to="/" onClick={closeMenu} className="text-xl font-extrabold tracking-tight text-primary-700">
+    <header className="relative z-10 border-b border-line bg-surface shadow-sm shadow-primary-950/5 print:hidden">
+      <nav className="mx-auto flex max-w-6xl flex-wrap items-center px-4 py-3 sm:px-6">
+        <Link to="/" onClick={closeMenu} className="mr-auto text-xl font-extrabold tracking-tight text-accent">
           CampusHub
         </Link>
 
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          aria-expanded={isOpen}
-          aria-controls="main-menu"
-          className="btn-small md:hidden"
-        >
-          {isOpen ? 'Close' : 'Menu'}
-        </button>
+        <div className="flex gap-2 md:order-last md:ml-3">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-expanded={isOpen}
+            aria-controls="main-menu"
+            className="btn-small md:hidden"
+          >
+            {isOpen ? 'Close' : 'Menu'}
+          </button>
+        </div>
 
         <ul
           id="main-menu"
@@ -73,7 +77,7 @@ export default function Navbar() {
                         layoutId="active-page"
                         layoutDependency={pathname}
                         transition={slide}
-                        className="absolute inset-0 rounded-md bg-primary-100"
+                        className="absolute inset-0 rounded-md bg-accent-medium"
                       />
                     )}
                     <span className="relative">{label}</span>
@@ -84,7 +88,8 @@ export default function Navbar() {
           ))}
           {user && (
             <>
-              <li className="max-w-48 truncate px-3 py-2 text-sm font-semibold text-slate-900">
+              {/* On tablets there is no room for the name next to all the links. */}
+              <li className="max-w-48 truncate md:hidden lg:block px-3 py-2 text-sm font-semibold text-heading">
                 {user.name}
               </li>
               <li>

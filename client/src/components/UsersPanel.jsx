@@ -18,7 +18,7 @@ export default function UsersPanel() {
     <section>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="section-title">Users ({users.length})</h2>
-        <label className="flex items-center gap-2 text-sm text-slate-600">
+        <label className="flex items-center gap-2 text-sm text-muted">
           Role
           <select value={role} onChange={(e) => setRole(e.target.value)} className="field">
             <option value="all">All</option>

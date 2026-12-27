@@ -29,12 +29,12 @@ export default function WaitlistPanel({ event, position, onChange }) {
   if (position) {
     return (
       <div className="space-y-3">
-        <div className="rounded-xl border border-primary-200 bg-primary-50 p-4 text-center">
-          <p className="text-sm font-medium text-primary-950">Your place on the waitlist</p>
-          <p className="mt-1 text-4xl font-extrabold tracking-tight text-primary-700">
+        <div className="rounded-xl border border-accent-line bg-accent-soft p-4 text-center">
+          <p className="text-sm font-medium text-accent-strong">Your place on the waitlist</p>
+          <p className="mt-1 text-4xl font-extrabold tracking-tight text-accent">
             <CountUp value={position} />
           </p>
-          <p className="mt-1 text-sm text-slate-600">You get a seat automatically when it is your turn.</p>
+          <p className="mt-1 text-sm text-muted">You get a seat automatically when it is your turn.</p>
         </div>
         <button
           type="button"

@@ -14,11 +14,11 @@ export default function HomeStats({ events, total }) {
   ];
 
   return (
-    <m.dl {...staggerInView} className="grid grid-cols-3 gap-4 border-y border-slate-200 py-8 text-center">
+    <m.dl {...staggerInView} className="grid grid-cols-3 gap-4 border-y border-line py-8 text-center">
       {stats.map(({ label, value }) => (
         <m.div key={label} variants={fadeUp} className="flex flex-col-reverse justify-end">
-          <dt className="mt-1 text-sm text-slate-600 sm:text-base">{label}</dt>
-          <dd className="text-4xl font-extrabold tracking-tight text-primary-700 sm:text-5xl">
+          <dt className="mt-1 text-sm text-muted sm:text-base">{label}</dt>
+          <dd className="text-4xl font-extrabold tracking-tight text-accent sm:text-5xl">
             <CountUp value={value} />
           </dd>
         </m.div>

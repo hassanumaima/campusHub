@@ -8,15 +8,15 @@ export default function StatCard({ icon, label, value, suffix, detail }) {
   return (
     <m.div variants={fadeUp} className="card p-5">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-slate-600">{label}</p>
+        <p className="text-sm font-medium text-muted">{label}</p>
         <span className="icon-chip">
           <Icon name={icon} />
         </span>
       </div>
-      <p className="mt-2 text-4xl font-extrabold tracking-tight text-slate-900">
+      <p className="mt-2 text-4xl font-extrabold tracking-tight text-heading">
         {value === null ? '-' : <CountUp value={value} suffix={suffix} />}
       </p>
-      {detail && <p className="mt-2 text-sm text-slate-600">{detail}</p>}
+      {detail && <p className="mt-2 text-sm text-muted">{detail}</p>}
     </m.div>
   );
 }

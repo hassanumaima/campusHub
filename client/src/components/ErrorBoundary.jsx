@@ -15,7 +15,7 @@ export default class ErrorBoundary extends Component {
     return (
       <section role="alert" className="mx-auto max-w-md px-4 py-16 text-center">
         <h1 className="page-title">This page stopped working</h1>
-        <p className="mt-3 text-slate-600">Reload it to try again. Anything you already saved is safe.</p>
+        <p className="mt-3 text-muted">Reload it to try again. Anything you already saved is safe.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button type="button" onClick={() => window.location.reload()} className="btn-primary">
             Reload page

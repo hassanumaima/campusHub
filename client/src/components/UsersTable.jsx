@@ -9,7 +9,7 @@ export default function UsersTable({ users, societies, onChange }) {
   return (
     <div className="overflow-x-auto card">
       <table className="w-full text-left text-sm whitespace-nowrap">
-        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+        <thead className="border-b border-line bg-surface-muted text-muted">
           <tr>
             <th className="px-4 py-3 font-medium">Name</th>
             <th className="px-4 py-3 font-medium">Role</th>
@@ -17,10 +17,10 @@ export default function UsersTable({ users, societies, onChange }) {
             <th className="px-4 py-3 font-medium">Roll number or society</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line">
           {users.map((user) => (
             <tr key={user._id}>
-              <td className="px-4 py-3 font-medium text-slate-900">{user.name}</td>
+              <td className="px-4 py-3 font-medium text-heading">{user.name}</td>
               <td className="px-4 py-3 capitalize">{user.role}</td>
               <td className="px-4 py-3">{user.email}</td>
               <td className="px-4 py-3">

@@ -31,18 +31,18 @@ export default function SocietyProfile() {
         Back to societies
       </Link>
 
-      <header className="mt-4 rounded-2xl border border-primary-200 bg-primary-50 p-6 sm:p-8">
+      <header className="mt-4 rounded-2xl border border-accent-line bg-accent-soft p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-5">
           <SocietyLogo society={society} className="size-20 text-2xl" />
           <div className="min-w-0 flex-1 basis-60">
             <h1 className="page-title break-words">{society.name}</h1>
-            <p className="mt-1 text-slate-600">
+            <p className="mt-1 text-muted">
               {society.category}, {followerCount} {followerCount === 1 ? 'follower' : 'followers'}
             </p>
           </div>
           <FollowButton society={society} isFollowing={isFollowing} onChange={reload} />
         </div>
-        <p className="mt-6 max-w-3xl break-words whitespace-pre-line text-slate-700">{society.description}</p>
+        <p className="mt-6 max-w-3xl break-words whitespace-pre-line text-body">{society.description}</p>
       </header>
 
       <section className="mt-12">

@@ -48,7 +48,7 @@ export default function Verify() {
   return (
     <section className="mx-auto max-w-lg">
       <h1 className="page-title">Verify a certificate</h1>
-      <p className="mt-1 text-slate-600">Enter the ID printed on the certificate to check that it is genuine.</p>
+      <p className="mt-1 text-muted">Enter the ID printed on the certificate to check that it is genuine.</p>
 
       <form
         onSubmit={handleSubmit}
@@ -74,13 +74,13 @@ export default function Verify() {
         {certificateId && !certificate && !error && <Loading />}
         {error && <Alert>{error}</Alert>}
         {details && (
-          <div className="space-y-4 rounded-lg border border-green-200 bg-white p-6">
+          <div className="space-y-4 rounded-lg border border-success-line bg-surface p-6">
             <Alert type="success">This certificate is genuine.</Alert>
             <dl className="space-y-3">
               {details.map(({ label, value }) => (
                 <div key={label}>
-                  <dt className="text-sm text-slate-500">{label}</dt>
-                  <dd className="font-medium break-words text-slate-900">{value}</dd>
+                  <dt className="text-sm text-muted">{label}</dt>
+                  <dd className="font-medium break-words text-heading">{value}</dd>
                 </div>
               ))}
             </dl>

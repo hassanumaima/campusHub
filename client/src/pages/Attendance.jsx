@@ -79,7 +79,7 @@ export default function Attendance() {
         Back to my events
       </Link>
       <h1 className="mt-3 page-title break-words">Attendance: {event.title}</h1>
-      <p className="mt-1 break-words text-slate-600">
+      <p className="mt-1 break-words text-muted">
         {formatDateTime(event.startsAt)}, {event.venue}
       </p>
 
@@ -117,7 +117,7 @@ export default function Attendance() {
               </button>
             </form>
           ) : (
-            <p className="text-slate-600">
+            <p className="text-muted">
               {event.status === 'approved'
                 ? `Opens 2 hours before the event starts, on ${formatDateTime(opensAt)}.`
                 : 'Attendance can be marked once the event is approved.'}

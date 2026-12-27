@@ -10,23 +10,23 @@ export default function SocietyCard({ society }) {
       <div className="flex items-center gap-4">
         <SocietyLogo society={society} />
         <div className="min-w-0">
-          <h2 className="text-lg leading-snug font-bold break-words text-slate-900 transition-colors group-hover:text-primary-700">
+          <h2 className="text-lg leading-snug font-bold break-words text-heading transition-colors group-hover:text-accent">
             {society.name}
           </h2>
-          <p className="text-sm text-slate-600">{society.category}</p>
+          <p className="text-sm text-muted">{society.category}</p>
         </div>
       </div>
-      <p className="mt-4 mb-5 line-clamp-3 break-words text-slate-700">{society.description}</p>
-      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600">
+      <p className="mt-4 mb-5 line-clamp-3 break-words text-body">{society.description}</p>
+      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
         <span className="flex items-center gap-1.5">
-          <Icon name="users" className="size-4 text-primary-600" />
+          <Icon name="users" className="size-4 text-accent" />
           {followerCount} {followerCount === 1 ? 'follower' : 'followers'}
         </span>
         <span className="flex items-center gap-1.5">
-          <Icon name="calendar" className="size-4 text-primary-600" />
+          <Icon name="calendar" className="size-4 text-accent" />
           {upcomingCount} upcoming
         </span>
-        {isFollowing && <span className="font-semibold text-primary-700">Following</span>}
+        {isFollowing && <span className="font-semibold text-accent">Following</span>}
       </div>
     </Link>
   );

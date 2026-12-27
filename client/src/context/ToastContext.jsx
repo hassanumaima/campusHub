@@ -6,8 +6,8 @@ const ToastContext = createContext(null);
 const VISIBLE_MS = 5000;
 
 const styles = {
-  success: 'border-l-green-600',
-  error: 'border-l-red-600',
+  success: 'border-l-success',
+  error: 'border-l-danger',
 };
 
 // Short messages in the corner of the screen: showToast('Event deleted.')
@@ -45,13 +45,13 @@ export function ToastProvider({ children }) {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 40 }}
               transition={{ duration: 0.2 }}
-              className={`pointer-events-auto flex items-start justify-between gap-3 rounded-md border border-l-4 border-slate-200 bg-white p-4 text-sm shadow-lg ${styles[type]}`}
+              className={`pointer-events-auto flex items-start justify-between gap-3 rounded-md border border-l-4 border-line bg-surface p-4 text-sm shadow-lg ${styles[type]}`}
             >
-              <p className="min-w-0 break-words text-slate-900">{message}</p>
+              <p className="min-w-0 break-words text-heading">{message}</p>
               <button
                 type="button"
                 onClick={() => hideToast(id)}
-                className="shrink-0 font-medium text-slate-500 hover:text-slate-900"
+                className="shrink-0 font-medium text-muted hover:text-heading"
               >
                 Dismiss
               </button>

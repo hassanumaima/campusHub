@@ -9,7 +9,7 @@ export default function AttendanceTable({ registrations, onUndo, isDisabled }) {
   return (
     <div className="overflow-x-auto card">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+        <thead className="border-b border-line bg-surface-muted text-muted">
           <tr>
             <th className="px-4 py-3 font-medium">Name</th>
             <th className="px-4 py-3 font-medium">Roll number</th>
@@ -19,12 +19,12 @@ export default function AttendanceTable({ registrations, onUndo, isDisabled }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line">
           {registrations.map(({ _id, student, attended, attendedAt }) => (
             <tr key={_id}>
-              <td className="px-4 py-3 font-medium text-slate-900">{student.name}</td>
+              <td className="px-4 py-3 font-medium text-heading">{student.name}</td>
               <td className="px-4 py-3">{student.rollNumber}</td>
-              <td className={`px-4 py-3 ${attended ? 'text-green-800' : 'text-slate-500'}`}>
+              <td className={`px-4 py-3 ${attended ? 'text-success' : 'text-muted'}`}>
                 {attended ? formatDateTime(attendedAt) : 'Not yet'}
               </td>
               <td className="px-4 py-2 text-right">

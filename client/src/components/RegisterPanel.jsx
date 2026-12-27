@@ -49,7 +49,7 @@ export default function RegisterPanel({ event, isRegistered, waitlistPosition, o
               <Confetti origin={celebration.origin} />
             </>
           ) : (
-            <p className="font-medium text-green-800">You are registered for this event.</p>
+            <p className="font-medium text-success">You are registered for this event.</p>
           )}
           <Link to="/student" className="btn-secondary w-full text-center">
             View my ticket

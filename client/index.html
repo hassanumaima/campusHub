@@ -1,11 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Discover and register for university society events." />
     <title>CampusHub</title>
+    <!-- Runs before the first paint, so the wrong theme never flashes. Dark is the default. -->
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {
+        // Storage can be blocked, then the default stays.
+      }
+    </script>
+    <!-- The page background until index.css has loaded. Same values as --color-page. -->
+    <style>
+      @media screen {
+        html {
+          background: #f8fafc;
+        }
+        html[data-theme='dark'] {
+          background: #0c0b1c;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

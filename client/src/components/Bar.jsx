@@ -2,9 +2,9 @@
 // The number is always written next to it, so it is hidden from screen readers.
 export default function Bar({ percent, delay = 0 }) {
   return (
-    <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-primary-100">
+    <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-accent-medium">
       <div
-        className="grow-in h-full rounded-full bg-linear-to-r from-primary-700 to-primary-500"
+        className="grow-in h-full rounded-full bg-linear-to-r from-bar-start to-bar-end"
         style={{ width: `${percent}%`, animationDelay: `${delay}ms` }}
       />
     </div>

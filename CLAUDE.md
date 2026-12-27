@@ -51,12 +51,13 @@ server/src/
 client/src/
   main.jsx       entry point
   App.jsx        all routes
-  index.css      Tailwind, primary color, button classes
+  index.css      Tailwind, color tokens for both themes, shared classes
   api/           axios.js (shared Axios instance), getErrorMessage.js
-  context/       AuthContext (AuthProvider, useAuth), ToastContext (ToastProvider, useToast)
+  context/       AuthContext (AuthProvider, useAuth), ToastContext (ToastProvider, useToast),
+                 ThemeContext (ThemeProvider, useTheme)
   hooks/         useEvents (public event list), useFetch (load and reload data), useForm (values, field
                  errors, submitting), useTab (open tab from ?tab=)
-  components/    layout: Layout, Navbar, Footer
+  components/    layout: Layout, Navbar, ThemeToggle, Footer
                  route guards: ProtectedRoute, GuestRoute
                  shared UI: FormField, Alert, Loading, Skeleton, EmptyState, ErrorBoundary, ConfirmBox,
                  Tabs, StatCard, CountUp, Bar, BarChart, StatusBadge, Pagination, Icon, SuccessTick, Stars
@@ -64,7 +65,7 @@ client/src/
                  events: FeaturedEvent, EventGrid, EventCard, EventPoster, SeatsLabel, RegisterPanel, WaitlistPanel,
                  FeedbackSection, FeedbackForm
                  societies: SocietyCard, SocietyLogo, FollowButton
-                 student: WaitlistItems, FollowedEvents, RegistrationItem, NewTicket, Confetti, Certificate
+                 student: WaitlistItems, FollowedEvents, RegistrationItem, NewTicket, TicketQr, Confetti, Certificate
                  organizer: OrganizerOverview, OrganizerEvents, EventForm, MyEventItem, AttendanceTable
                  admin: AdminOverview, PendingEvents, PendingEventItem, UsersPanel, UsersTable,
                  AssignSociety, CreateOrganizerForm, SocietiesPanel, SocietyForm
@@ -172,6 +173,18 @@ client/src/
 - Ask with `ConfirmBox` before anything that cannot be undone. No `alert` or `window.confirm`.
 - Dashboard tabs live in the URL (`?tab=`).
 
+## Theme rules
+
+- Dark is the default. The theme is `data-theme` on `<html>`, and the user's choice is saved in `localStorage`.
+- Use the color tokens from `index.css` (`bg-surface`, `text-heading`, `text-muted`, `border-line`, `text-accent`,
+  `text-danger` and so on), never `bg-white`, `text-slate-*` or `dark:` classes. A new token needs a light and a dark value.
+- `primary-*` directly is only for solid indigo areas with white text, such as buttons and the footer.
+- The small script in `index.html` sets the theme before the first paint. The two page colors there must match
+  `--color-page`.
+- The dark values are inside `@media screen`, so anything printed is light.
+- `Certificate` keeps fixed light colors and uses no tokens. Show ticket QR codes with `TicketQr` (white background).
+- Normal text needs a contrast of at least 4.5:1 in both themes, large text 3:1.
+
 ## Animation rules
 
 - Speeds and entrance styles live in `utils/motion.js`. Reuse them instead of writing new ones.
@@ -216,6 +229,6 @@ client/src/
 - Use `requireFields(...)` for required text input. Detailed rules belong in the Mongoose models.
 - Never return passwords. Load the hash only with `.select('+password')`.
 - Create users with `create()` or `save()`, not `insertMany()` or `updateOne()`, which skip password hashing.
-- Client: call the API only through `api/axios.js`. Use the `primary` color, not a raw Tailwind color, for branding.
+- Client: call the API only through `api/axios.js`. Use the color tokens, not raw Tailwind colors (see Theme rules).
 - When a milestone is done: run everything, fix errors, update this file and the README,
   then commit as `Milestone N: short description`.

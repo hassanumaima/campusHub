@@ -1,4 +1,4 @@
-const Block = ({ className }) => <div className={`rounded-md bg-slate-200 ${className}`} />;
+const Block = ({ className }) => <div className={`rounded-md bg-skeleton ${className}`} />;
 
 const layouts = {
   cards: (

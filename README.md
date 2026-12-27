@@ -84,6 +84,11 @@ same passwords.
 | Organizer | `/organizer` | By an admin, on their dashboard  |
 | Admin     | `/admin`     | Seed script                      |
 
+## Themes
+
+The app opens in the dark theme. The sun or moon button in the navbar switches it, and the browser remembers the choice.
+Certificates always stay light, on screen and on paper.
+
 ## Pages
 
 | Page          | Who        | What it does                                              |

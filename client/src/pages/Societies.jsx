@@ -12,7 +12,7 @@ export default function Societies() {
   return (
     <>
       <h1 className="page-title">Societies</h1>
-      <p className="mt-2 max-w-2xl text-slate-600">
+      <p className="mt-2 max-w-2xl text-muted">
         Follow a society to see its upcoming events on your dashboard.
       </p>
 

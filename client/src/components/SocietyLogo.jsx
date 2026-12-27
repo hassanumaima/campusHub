@@ -18,7 +18,7 @@ export default function SocietyLogo({ society, className = 'size-14 text-lg' }) 
         alt=""
         loading="lazy"
         onError={() => setFailedUrl(society.logoUrl)}
-        className={`bg-slate-200 object-cover ${shape}`}
+        className={`bg-skeleton object-cover ${shape}`}
       />
     );
   }

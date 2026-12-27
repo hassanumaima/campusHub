@@ -23,7 +23,7 @@ export default function SocietyForm({ society, onSaved, onClose }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="card space-y-5 p-6">
-      <h3 className="text-lg font-bold text-slate-900">{society ? `Edit ${society.name}` : 'Create society'}</h3>
+      <h3 className="text-lg font-bold text-heading">{society ? `Edit ${society.name}` : 'Create society'}</h3>
       {formError && <Alert>{formError}</Alert>}
 
       <div className="grid gap-5 sm:grid-cols-2">

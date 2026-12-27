@@ -33,14 +33,14 @@ export default function FeedbackSection({ eventId }) {
           <>
             {data.count > 0 ? (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span className="text-4xl font-extrabold tracking-tight text-slate-900">{data.average}</span>
+                <span className="text-4xl font-extrabold tracking-tight text-heading">{data.average}</span>
                 <Stars rating={data.average} className="size-6" />
-                <span className="text-slate-600">
+                <span className="text-muted">
                   {data.count} {data.count === 1 ? 'rating' : 'ratings'}
                 </span>
               </div>
             ) : (
-              <p className="text-slate-600">Nobody has rated this event yet.</p>
+              <p className="text-muted">Nobody has rated this event yet.</p>
             )}
 
             {data.mine && <FeedbackForm eventId={eventId} mine={data.mine} onSaved={reload} />}
@@ -50,9 +50,9 @@ export default function FeedbackSection({ eventId }) {
                 {data.comments.map(({ firstName, rating, comment, ratedAt }) => (
                   <m.li key={`${firstName}-${ratedAt}`} variants={fadeUp} className="card p-5">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span className="font-semibold text-slate-900">{firstName}</span>
+                      <span className="font-semibold text-heading">{firstName}</span>
                       <Stars rating={rating} className="size-4" />
-                      <span className="text-sm text-slate-500">{formatDate(ratedAt)}</span>
+                      <span className="text-sm text-muted">{formatDate(ratedAt)}</span>
                     </div>
                     <p className="mt-2 break-words whitespace-pre-line">{comment}</p>
                   </m.li>

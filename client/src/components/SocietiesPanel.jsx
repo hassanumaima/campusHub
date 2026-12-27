@@ -46,8 +46,8 @@ export default function SocietiesPanel() {
               <div className="card flex items-center gap-4 p-5">
                 <SocietyLogo society={society} className="size-12" />
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold break-words text-slate-900">{society.name}</h3>
-                  <p className="mt-0.5 text-sm text-slate-600">
+                  <h3 className="font-semibold break-words text-heading">{society.name}</h3>
+                  <p className="mt-0.5 text-sm text-muted">
                     {society.category}, followers: {society.followerCount}, upcoming events: {society.upcomingCount}
                   </p>
                 </div>

@@ -5,7 +5,7 @@ export function Star({ isFilled, className = 'size-5' }) {
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className={`shrink-0 ${isFilled ? 'fill-primary-600 stroke-primary-600' : 'fill-none stroke-slate-400'} ${className}`}
+      className={`shrink-0 ${isFilled ? 'fill-accent stroke-accent' : 'fill-none stroke-line-strong'} ${className}`}
       strokeWidth="1.5"
       strokeLinejoin="round"
     >

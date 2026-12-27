@@ -1,7 +1,7 @@
 const styles = {
-  pending: 'bg-amber-100 text-amber-800',
-  approved: 'bg-green-100 text-green-800',
-  rejected: 'bg-red-100 text-red-800',
+  pending: 'bg-warning-soft text-warning',
+  approved: 'bg-success-soft text-success',
+  rejected: 'bg-danger-soft text-danger',
 };
 
 export default function StatusBadge({ status }) {

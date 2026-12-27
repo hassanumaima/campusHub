@@ -18,8 +18,8 @@ export default function AdminOverview() {
   return (
     <div className="space-y-6">
       {events.pending > 0 && (
-        <p className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary-200 bg-primary-50 px-5 py-4">
-          <span className="font-semibold text-primary-950">
+        <p className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent-line bg-accent-soft px-5 py-4">
+          <span className="font-semibold text-accent-strong">
             {events.pending} {events.pending === 1 ? 'event is' : 'events are'} waiting for your approval.
           </span>
           <Link to="?tab=approvals" className="btn-small">

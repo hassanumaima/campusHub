@@ -14,7 +14,7 @@ export default function Register() {
   return (
     <section className="mx-auto max-w-md">
       <h1 className="page-title">Create a student account</h1>
-      <p className="mt-1 text-slate-600">Organizer accounts are created by an admin.</p>
+      <p className="mt-1 text-muted">Organizer accounts are created by an admin.</p>
 
       <form onSubmit={handleSubmit} noValidate className="card mt-6 space-y-5 p-6">
         {formError && <Alert>{formError}</Alert>}
@@ -36,7 +36,7 @@ export default function Register() {
         </button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-slate-600">
+      <p className="mt-5 text-center text-sm text-muted">
         Already have an account?{' '}
         <Link to="/login" state={state} className="link">
           Log in

@@ -48,7 +48,7 @@ export default function EventForm({ event, onSaved, onCancel }) {
       <div>
         <h2 className="section-title">{event ? 'Edit event' : 'Create event'}</h2>
         {event?.status === 'approved' && (
-          <p className="mt-1 text-slate-600">
+          <p className="mt-1 text-muted">
             This event is approved. Saving changes sends it back to the admin for approval.
           </p>
         )}
