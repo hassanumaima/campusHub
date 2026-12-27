@@ -30,6 +30,7 @@ export const logout = (req, res) => {
   res.json({ success: true, message: 'Logged out' });
 };
 
+// Visitors get user: null instead of a 401, because not being logged in is not an error here.
 export const getMe = (req, res) => {
-  res.json({ success: true, user: req.user });
+  res.json({ success: true, user: req.user ?? null });
 };

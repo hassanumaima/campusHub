@@ -1,7 +1,8 @@
 // Renders an input by default. Use as="textarea" or as="select" for the other types.
 // Extra props (type, value, onChange...) are passed on to the field.
-export default function FormField({ as: Field = 'input', label, name, id = name, hint, ...fieldProps }) {
-  const hintId = hint ? `${id}-hint` : undefined;
+export default function FormField({ as: Field = 'input', label, name, id = name, hint, error, ...fieldProps }) {
+  // Screen readers read the message below the field together with its label.
+  const messageId = error || hint ? `${id}-message` : undefined;
 
   return (
     <div>
@@ -12,13 +13,14 @@ export default function FormField({ as: Field = 'input', label, name, id = name,
         id={id}
         name={name}
         required
-        aria-describedby={hintId}
-        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={messageId}
+        className="field mt-1.5 w-full aria-invalid:border-red-600"
         {...fieldProps}
       />
-      {hint && (
-        <p id={hintId} className="mt-1 text-sm text-slate-500">
-          {hint}
+      {(error || hint) && (
+        <p id={messageId} className={`mt-1.5 text-sm ${error ? 'text-red-700' : 'text-slate-500'}`}>
+          {error || hint}
         </p>
       )}
     </div>

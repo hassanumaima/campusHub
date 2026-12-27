@@ -4,9 +4,9 @@ import api from '../api/axios.js';
 import getErrorMessage from '../api/getErrorMessage.js';
 import Alert from '../components/Alert.jsx';
 import EventPoster from '../components/EventPoster.jsx';
-import Loading from '../components/Loading.jsx';
 import RegisterPanel from '../components/RegisterPanel.jsx';
 import SeatsLabel from '../components/SeatsLabel.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatDateTime } from '../utils/dates.js';
@@ -42,7 +42,7 @@ export default function EventDetails() {
       </div>
     );
   }
-  if (!data) return <Loading />;
+  if (!data) return <Skeleton layout="details" />;
 
   const { event, isRegistered } = data;
   const details = [
@@ -54,7 +54,7 @@ export default function EventDetails() {
 
   return (
     <>
-      <Link to="/events" className="text-sm font-medium text-primary-700 hover:underline">
+      <Link to="/events" className="link text-sm">
         Back to events
       </Link>
 
@@ -62,13 +62,13 @@ export default function EventDetails() {
         <article className="min-w-0 lg:col-span-2">
           <EventPoster event={event} className="h-56 rounded-lg sm:h-80" />
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <h1 className="min-w-0 text-2xl font-bold break-words text-slate-900 sm:text-3xl">{event.title}</h1>
+            <h1 className="page-title min-w-0 break-words">{event.title}</h1>
             {event.status !== 'approved' && <StatusBadge status={event.status} />}
           </div>
           <p className="mt-4 break-words whitespace-pre-line">{event.description}</p>
         </article>
 
-        <aside className="space-y-5 rounded-lg border border-slate-200 bg-white p-5">
+        <aside className="space-y-5 card p-5">
           <dl className="space-y-3">
             {details.map(({ label, value }) => (
               <div key={label}>

@@ -40,7 +40,8 @@ export const reviewEvent = async (req, res) => {
 
   const isRejected = status === 'rejected';
   if (isRejected && (typeof reason !== 'string' || reason.trim() === '')) {
-    throw new ApiError(400, 'Please provide a reason for rejecting the event');
+    const message = 'Please provide a reason for rejecting the event';
+    throw new ApiError(400, message, { reason: message });
   }
 
   const event = await Event.findById(req.params.id);

@@ -24,7 +24,7 @@ It must be easy to demo and explain in a viva: keep it clean, simple and well st
 - [x] 3. Event REST APIs and admin approval
 - [x] 4. React pages: event listing, details, registration, forms
 - [x] 5. Ticket QR, attendance, certificate
-- [ ] 6. Dashboards, UI polish, error handling, validation
+- [x] 6. Dashboards, UI polish, error handling, validation
 - [ ] 7. Deployment, testing, demo data, README
 
 ## Folder structure
@@ -47,16 +47,19 @@ client/src/
   App.jsx        all routes
   index.css      Tailwind, primary color, button classes
   api/           axios.js (shared Axios instance), getErrorMessage.js
-  context/       AuthContext (AuthProvider, useAuth)
-  hooks/         useEvents (loads the public event list)
+  context/       AuthContext (AuthProvider, useAuth), ToastContext (ToastProvider, useToast)
+  hooks/         useEvents (public event list), useFetch (load and reload data), useForm (values, field
+                 errors, submitting), useTab (open tab from ?tab=)
   components/    layout: Layout, Navbar, Footer
                  route guards: ProtectedRoute, GuestRoute
-                 shared UI: FormField, Alert, Loading, StatusBadge, Pagination
-                 events: EventGrid, EventCard, EventPoster, SeatsLabel, RegisterPanel
+                 shared UI: FormField, Alert, Loading, Skeleton, EmptyState, ErrorBoundary, ConfirmBox,
+                 Tabs, StatCard, Bar, BarChart, StatusBadge, Pagination
+                 events: FeaturedEvent, EventGrid, EventCard, EventPoster, SeatsLabel, RegisterPanel
                  student: RegistrationItem, Certificate
-                 organizer: EventForm, MyEventItem, AttendanceTable
-                 admin: PendingEvents, PendingEventItem, CreateOrganizerForm, UsersTable
-  utils/         dates.js, eventCategories.js (keep in sync with the Event model)
+                 organizer: OrganizerOverview, OrganizerEvents, EventForm, MyEventItem, AttendanceTable
+                 admin: AdminOverview, PendingEvents, PendingEventItem, UsersPanel, UsersTable,
+                 CreateOrganizerForm
+  utils/         dates.js, format.js, eventCategories.js (keep in sync with the Event model)
   pages/         one component per route
 ```
 
@@ -64,6 +67,9 @@ client/src/
 
 - Login sets a 7-day JWT in the httpOnly cookie `token`. Never put the token in localStorage or a response body.
 - Cookie: `secure: false, sameSite: 'lax'` in development; `secure: true, sameSite: 'strict'` in production.
+- `GET /api/auth/me` returns `user: null` for visitors, not a 401, so normal visits cause no console errors.
+- The client treats any other 401 as an expired session: AuthContext clears the user and shows a toast, and
+  ProtectedRoute sends them to Login and back to the same page afterwards.
 - `protect` loads the user from the database into `req.user`. `authorize(...roles)` must come after it.
 - Status codes: 401 means not logged in, 403 means logged in with the wrong role.
 - Public registration always creates a student. Only an admin creates organizers. Admins come from the seed.
@@ -82,9 +88,11 @@ client/src/
 - Unapproved events return 404 to everyone except their organizer and admins.
 - `posterUrl` is optional and must be an http or https link. `EventPoster` shows a category poster without one.
 - `seatsLeft` and `isRegistrationOpen` are virtuals on the Event model. They are calculated, not stored.
-- Seed: only the Git workshop is in the past (approved, two students attended) for the certificate demo.
-  All other events must stay in the future. Tech Quiz Night starts one hour after the seed runs, for the live
-  attendance demo.
+- Seed: the Git workshop (past, two students attended) is for the certificate demo, Open Mic Night (one seat left)
+  for limited seats, and Tech Quiz Night (starts one hour after the seed runs) for live attendance. Keep these three
+  and the demo accounts as they are. Three more past events give the statistics some history.
+- The seed must keep printing the ticket codes and certificate IDs of the demo students. Names and events must look
+  like real university data.
 
 ## Registration rules
 
@@ -111,6 +119,21 @@ client/src/
 - Build CSV files with `toCsv`, which protects against spreadsheet formula injection.
 - Certificates are print-ready HTML (A4 landscape), saved as PDF with the browser's print dialog.
 
+## Statistics
+
+- `statsController` calculates everything on request. Nothing is stored except `registrationCount`.
+- Attendance rate = attended / registered, only for approved events that have started. `null` means no data yet.
+- Charts are plain HTML bars in the primary color, with the number written next to each bar. No chart library.
+
+## UI rules
+
+- Use the shared classes in `index.css` (`page-title`, `section-title`, `card`, `field`, `link`, `btn-*`).
+- Forms use `useForm` with `noValidate`, and `FormField` shows the message under the field.
+- Success messages are toasts. Form errors stay next to the form.
+- Lists show a `Skeleton` while loading and an `EmptyState` with a next step when empty.
+- Ask with `ConfirmBox` before anything that cannot be undone. No `alert` or `window.confirm`.
+- Dashboard tabs live in the URL (`?tab=`).
+
 ## Deployment (Milestone 7)
 
 - Prefer serving the client and the API from the same domain, for example Express serving `client/dist`,
@@ -134,7 +157,8 @@ client/src/
 - Short comments only where the logic is not obvious.
 - Errors: `throw new ApiError(status, message)`. Express 5 forwards errors from async handlers
   to `errorHandler`, so controllers need no try/catch.
-- Error responses are `{ success: false, message }`. Success responses include `success: true`.
+- Error responses are `{ success: false, message }`, plus `errors: { field: message }` when a form field is wrong
+  (third argument of `ApiError`). Success responses include `success: true`.
 - Read environment variables only through `config/env.js`. Never commit `.env`.
 - Public event filters live in the URL query string, not in component state.
 - Never pass `req.body` straight to a model. Pick the allowed fields, so clients cannot set `role` or `status`.

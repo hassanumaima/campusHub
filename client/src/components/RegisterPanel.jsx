@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom';
 import api from '../api/axios.js';
 import getErrorMessage from '../api/getErrorMessage.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { isPast } from '../utils/dates.js';
 import Alert from './Alert.jsx';
 
 // Shows the right message or button for this visitor. The server checks every rule again.
 export default function RegisterPanel({ event, isRegistered, onChange }) {
   const { user } = useAuth();
+  const showToast = useToast();
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -18,6 +20,7 @@ export default function RegisterPanel({ event, isRegistered, onChange }) {
 
     try {
       await api.post(`/events/${event._id}/register`);
+      showToast('You are registered. Your ticket is on your dashboard.');
     } catch (err) {
       setError(getErrorMessage(err));
     }

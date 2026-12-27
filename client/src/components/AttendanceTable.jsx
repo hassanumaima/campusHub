@@ -1,12 +1,13 @@
 import { formatDateTime } from '../utils/dates.js';
+import EmptyState from './EmptyState.jsx';
 
 export default function AttendanceTable({ registrations, onUndo, isDisabled }) {
   if (registrations.length === 0) {
-    return <p className="py-8 text-center text-slate-500">No students have registered yet.</p>;
+    return <EmptyState title="No registrations yet" text="Students appear here after they register." />;
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <div className="overflow-x-auto card">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
           <tr>

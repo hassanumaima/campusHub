@@ -7,7 +7,7 @@ export default function EventCard({ event }) {
   return (
     <Link
       to={`/events/${event._id}`}
-      className="flex h-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white transition-shadow hover:shadow-md"
+      className="flex h-full flex-col overflow-hidden card transition-shadow hover:shadow-md"
     >
       <EventPoster event={event} className="h-40" />
       <div className="flex flex-1 flex-col p-4">

@@ -5,7 +5,7 @@ import getErrorMessage from '../api/getErrorMessage.js';
 import Alert from '../components/Alert.jsx';
 import AttendanceTable from '../components/AttendanceTable.jsx';
 import FormField from '../components/FormField.jsx';
-import Loading from '../components/Loading.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 import { formatDateTime, isPast } from '../utils/dates.js';
 
 export default function Attendance() {
@@ -50,6 +50,10 @@ export default function Attendance() {
 
   const handleMark = async (e) => {
     e.preventDefault();
+    if (!ticketCode.trim()) {
+      setResult({ type: 'error', message: "Enter the code from the student's ticket" });
+      return;
+    }
     const isMarked = await runAction(() => api.post(`/events/${id}/attendance`, { ticketCode }));
     if (isMarked) setTicketCode('');
     // Ready for the next student in the queue.
@@ -60,7 +64,7 @@ export default function Attendance() {
     runAction(() => api.delete(`/events/${id}/attendance/${registrationId}`));
 
   if (loadError) return <Alert>{loadError}</Alert>;
-  if (!data) return <Loading />;
+  if (!data) return <Skeleton layout="list" />;
 
   const { event, opensAt, registrations } = data;
   const attendedCount = registrations.filter(({ attended }) => attended).length;
@@ -68,21 +72,21 @@ export default function Attendance() {
 
   return (
     <>
-      <Link to="/organizer" className="text-sm font-medium text-primary-700 hover:underline">
+      <Link to="/organizer?tab=events" className="link text-sm">
         Back to my events
       </Link>
-      <h1 className="mt-3 text-2xl font-bold break-words text-slate-900">Attendance: {event.title}</h1>
+      <h1 className="mt-3 page-title break-words">Attendance: {event.title}</h1>
       <p className="mt-1 break-words text-slate-600">
         {formatDateTime(event.startsAt)}, {event.venue}
       </p>
 
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-3">
-        <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="text-lg font-semibold text-slate-900">Mark attendance</h2>
+        <section className="space-y-4 card p-5">
+          <h2 className="section-title">Mark attendance</h2>
           {result && <Alert type={result.type}>{result.message}</Alert>}
 
           {isOpen ? (
-            <form ref={formRef} onSubmit={handleMark} className="space-y-4">
+            <form ref={formRef} onSubmit={handleMark} noValidate className="space-y-4">
               <FormField
                 label="Ticket code"
                 name="ticketCode"
@@ -108,7 +112,7 @@ export default function Attendance() {
 
         <section className="min-w-0 lg:col-span-2">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="section-title">
               {attendedCount} of {registrations.length} attended
             </h2>
             {/* A normal link: the browser sends the login cookie and saves the file. */}

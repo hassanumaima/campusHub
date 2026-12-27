@@ -31,7 +31,7 @@ export default function CertificatePage() {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 print:hidden">
-        <Link to="/student" className="text-sm font-medium text-primary-700 hover:underline">
+        <Link to="/student" className="link text-sm">
           Back to my registrations
         </Link>
         {certificate && (

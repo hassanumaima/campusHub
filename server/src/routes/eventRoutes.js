@@ -14,6 +14,7 @@ import {
   downloadAttendance,
 } from '../controllers/attendanceController.js';
 import { registerForEvent } from '../controllers/registrationController.js';
+import { getMyStats } from '../controllers/statsController.js';
 import { protect, authorize, optionalAuth } from '../middleware/auth.js';
 import { requireFields } from '../middleware/requireFields.js';
 import { validateId } from '../middleware/validateId.js';
@@ -27,6 +28,7 @@ const requireEventFields = requireFields('title', 'description', 'category', 've
 router.get('/', getEvents);
 // Must come before /:id, or Express would treat "mine" as an id.
 router.get('/mine', organizerOnly, getMyEvents);
+router.get('/mine/stats', organizerOnly, getMyStats);
 router.get('/:id', validateId, optionalAuth, getEvent);
 
 router.post('/', organizerOnly, requireEventFields, createEvent);

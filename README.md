@@ -3,7 +3,7 @@
 A University Society Event Management System built with the MERN stack.
 Students find and register for society events, organizers run them, and admins approve them.
 
-**Status:** Milestone 5 of 7 (QR tickets, attendance and certificates)
+**Status:** Milestone 6 of 7 (dashboards, UI polish and error handling)
 
 ## Tech stack
 
@@ -46,7 +46,8 @@ npm run seed   # deletes existing CampusHub data, then adds demo data
 npm run dev    # http://localhost:5000
 ```
 
-The seed also prints ticket codes and certificate IDs for the demo. It adds Tech Quiz Night, which starts one hour
+The seed adds 29 users, 17 events and 150 registrations, and prints the ticket codes and certificate IDs of the demo
+students. It adds Tech Quiz Night, which starts one hour
 later, so attendance can be marked live. Run it again shortly before a demo.
 
 ### 3. Client
@@ -69,6 +70,8 @@ Created by `npm run seed`.
 | Organizer | `bilal@campushub.test`, `sara@campushub.test`        | `Organizer@123` |
 | Student   | `ali@`, `fatima@`, `hamza@`, `zainab@`, `usman@campushub.test` | `Student@123` |
 
+The seed also adds a Sports Society organizer (`danish@campushub.test`) and 20 more students, with the same passwords.
+
 ## Roles
 
 | Role      | Dashboard    | How the account is created       |
@@ -81,15 +84,15 @@ Created by `npm run seed`.
 
 | Page          | Who        | What it does                                              |
 | ------------- | ---------- | --------------------------------------------------------- |
-| `/`           | Everyone   | Next three upcoming events                                |
+| `/`           | Everyone   | The next event and the three after it                     |
 | `/events`     | Everyone   | Search, filter, sort and page through events              |
 | `/events/:id` | Everyone   | Event details, students can register                      |
 | `/student`    | Students   | Registrations, QR tickets, cancelling, certificates       |
 | `/student/certificates/:id` | Students | Certificate, print or save as PDF             |
-| `/organizer`  | Organizers | Create, edit and delete own events                        |
+| `/organizer`  | Organizers | Tabs: statistics, own events                              |
 | `/organizer/events/:id/attendance` | Organizers | Mark and undo attendance, download CSV |
 | `/verify`     | Everyone   | Check that a certificate ID is genuine                    |
-| `/admin`      | Admins     | Approve events, create organizers, list users             |
+| `/admin`      | Admins     | Tabs: statistics, approvals, users, create organizer      |
 
 ## API
 
@@ -99,10 +102,11 @@ Created by `npm run seed`.
 | POST   | `/api/auth/register`           | Public         | Create a student account and log in             |
 | POST   | `/api/auth/login`              | Public         | Log in                                          |
 | POST   | `/api/auth/logout`             | Public         | Clear the login cookie                          |
-| GET    | `/api/auth/me`                 | Logged in      | Current user                                    |
+| GET    | `/api/auth/me`                 | Public         | Current user, or `null` for visitors            |
 | GET    | `/api/events`                  | Public         | Approved events, see the filters below          |
 | GET    | `/api/events/:id`              | Public         | One event with seats left                       |
 | GET    | `/api/events/mine`             | Organizer      | Own events with registration counts             |
+| GET    | `/api/events/mine/stats`       | Organizer      | Registrations, attendance and seats per event   |
 | POST   | `/api/events`                  | Organizer      | Create an event (always pending)                |
 | PUT    | `/api/events/:id`              | Event's owner  | Edit an event (goes back to pending)            |
 | DELETE | `/api/events/:id`              | Event's owner  | Delete an event that has no registrations       |
@@ -115,12 +119,16 @@ Created by `npm run seed`.
 | GET    | `/api/events/:id/attendance.csv` | Event's owner | Download the attendance list                   |
 | GET    | `/api/registrations/:id/certificate` | Student  | Own certificate for an attended event           |
 | GET    | `/api/certificates/:certificateId` | Public     | Verify a certificate                            |
+| GET    | `/api/admin/stats`             | Admin          | Totals and chart data                           |
 | GET    | `/api/admin/events`            | Admin          | All events, optional `?status=` filter          |
 | PATCH  | `/api/admin/events/:id/status` | Admin          | Approve, or reject with a `reason`              |
 | GET    | `/api/admin/users`             | Admin          | List users, optional `?role=` filter            |
 | POST   | `/api/admin/organizers`        | Admin          | Create an organizer account                     |
 
 Unapproved events are visible only to their organizer and admins.
+
+Errors look like `{ "success": false, "message": "...", "errors": { "email": "..." } }`. `errors` is only there when the
+problem belongs to form fields.
 
 Filters for `GET /api/events`, all optional:
 

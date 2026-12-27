@@ -38,9 +38,12 @@ const pickEventFields = ({
   posterUrl: posterUrl ?? '',
 });
 
+// The third argument tells the form which field the message belongs to.
+const fieldError = (field, message) => new ApiError(400, message, { [field]: message });
+
 const checkStartsInFuture = (startsAt) => {
-  if (Number.isNaN(startsAt.getTime())) throw new ApiError(400, 'Start date is not valid');
-  if (startsAt <= new Date()) throw new ApiError(400, 'Start date must be in the future');
+  if (Number.isNaN(startsAt.getTime())) throw fieldError('startsAt', 'Start date is not valid');
+  if (startsAt <= new Date()) throw fieldError('startsAt', 'Start date must be in the future');
 };
 
 export const getEvents = async (req, res) => {
@@ -137,7 +140,7 @@ export const updateEvent = async (req, res) => {
     { returnDocument: 'after' }
   );
   if (!updated) {
-    throw new ApiError(400, 'Capacity cannot be less than the number of registered students');
+    throw fieldError('capacity', 'Capacity cannot be less than the number of registered students');
   }
   res.json({ success: true, event: updated });
 };

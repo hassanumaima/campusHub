@@ -10,7 +10,8 @@ export const requireFields = (...fields) => (req, res, next) => {
   });
 
   if (invalid.length > 0) {
-    throw new ApiError(400, `Please provide: ${invalid.join(', ')}`);
+    const errors = Object.fromEntries(invalid.map((field) => [field, 'Please fill in this field']));
+    throw new ApiError(400, `Please provide: ${invalid.join(', ')}`, errors);
   }
   next();
 };

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 const guestLinks = [
   { to: '/login', label: 'Log in' },
@@ -14,6 +15,7 @@ const linkClass = ({ isActive }) =>
 
 export default function Navbar() {
   const { user, isLoading, logout } = useAuth();
+  const showToast = useToast();
   const [isOpen, setIsOpen] = useState(false);
   const closeMenu = () => setIsOpen(false);
 
@@ -30,7 +32,7 @@ export default function Navbar() {
     try {
       await logout();
     } catch {
-      alert('Could not log out. Please check your connection and try again.');
+      showToast('Could not log out. Please check your connection and try again.', 'error');
     }
   };
 
@@ -46,7 +48,7 @@ export default function Navbar() {
           onClick={() => setIsOpen(!isOpen)}
           aria-expanded={isOpen}
           aria-controls="main-menu"
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 md:hidden"
+          className="btn-small md:hidden"
         >
           {isOpen ? 'Close' : 'Menu'}
         </button>
@@ -71,7 +73,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="btn-small"
                 >
                   Log out
                 </button>

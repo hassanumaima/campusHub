@@ -1,36 +1,40 @@
 import { useState } from 'react';
 import api from '../api/axios.js';
 import getErrorMessage from '../api/getErrorMessage.js';
+import useForm from '../hooks/useForm.js';
 import { formatDateTime } from '../utils/dates.js';
 import Alert from './Alert.jsx';
 import FormField from './FormField.jsx';
 
 export default function PendingEventItem({ event, onReviewed }) {
   const [isRejecting, setIsRejecting] = useState(false);
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [approveError, setApproveError] = useState('');
+  const [isApproving, setIsApproving] = useState(false);
 
-  const review = async (status) => {
-    setError('');
-    setIsSubmitting(true);
+  const review = async (body) => {
+    await api.patch(`/admin/events/${event._id}/status`, body);
+    onReviewed(`"${event.title}" was ${body.status}.`);
+  };
 
+  const { field, formError, isSubmitting, handleSubmit } = useForm({ reason: '' }, ({ reason }) =>
+    review({ status: 'rejected', reason })
+  );
+
+  const handleApprove = async () => {
+    setApproveError('');
+    setIsApproving(true);
     try {
-      await api.patch(`/admin/events/${event._id}/status`, { status, reason });
-      onReviewed(`"${event.title}" was ${status}.`);
+      await review({ status: 'approved' });
     } catch (err) {
-      setError(getErrorMessage(err));
-      setIsSubmitting(false);
+      setApproveError(getErrorMessage(err));
+      setIsApproving(false);
     }
   };
 
-  const handleReject = (e) => {
-    e.preventDefault();
-    review('rejected');
-  };
+  const error = approveError || formError;
 
   return (
-    <li className="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
+    <li className="space-y-3 card p-5">
       <div>
         <h3 className="font-semibold break-words text-slate-900">{event.title}</h3>
         <p className="mt-1 text-sm break-words text-slate-600">
@@ -45,15 +49,13 @@ export default function PendingEventItem({ event, onReviewed }) {
       {error && <Alert>{error}</Alert>}
 
       {isRejecting ? (
-        <form onSubmit={handleReject} className="space-y-3">
+        <form onSubmit={handleSubmit} noValidate className="space-y-3">
           <FormField
             as="textarea"
             rows={2}
             id={`reason-${event._id}`}
-            name="reason"
             label="Reason for rejection"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
+            {...field('reason')}
             maxLength={300}
             hint="The organizer will see this."
           />
@@ -70,15 +72,15 @@ export default function PendingEventItem({ event, onReviewed }) {
         <div className="flex gap-2">
           <button
             type="button"
-            disabled={isSubmitting}
-            onClick={() => review('approved')}
+            disabled={isApproving}
+            onClick={handleApprove}
             className="btn-small text-green-800"
           >
-            Approve
+            {isApproving ? 'Approving...' : 'Approve'}
           </button>
           <button
             type="button"
-            disabled={isSubmitting}
+            disabled={isApproving}
             onClick={() => setIsRejecting(true)}
             className="btn-small text-red-700"
           >

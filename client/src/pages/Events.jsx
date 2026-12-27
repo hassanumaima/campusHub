@@ -1,12 +1,11 @@
 import { useSearchParams } from 'react-router-dom';
 import Alert from '../components/Alert.jsx';
+import EmptyState from '../components/EmptyState.jsx';
 import EventGrid from '../components/EventGrid.jsx';
-import Loading from '../components/Loading.jsx';
 import Pagination from '../components/Pagination.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 import useEvents from '../hooks/useEvents.js';
 import { EVENT_CATEGORIES } from '../utils/eventCategories.js';
-
-const fieldClass = 'rounded-md border border-slate-300 bg-white px-3 py-2';
 
 export default function Events() {
   // The filters live in the URL, so refresh, the back button and shared links keep them.
@@ -38,7 +37,7 @@ export default function Events() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold text-slate-900">Events</h1>
+      <h1 className="page-title">Events</h1>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <form onSubmit={handleSearch} role="search" className="flex w-full gap-2 sm:w-auto sm:flex-1">
@@ -51,9 +50,9 @@ export default function Events() {
             maxLength={100}
             placeholder="Search by title, description or venue"
             aria-label="Search events"
-            className={`min-w-0 flex-1 ${fieldClass}`}
+            className="field min-w-0 flex-1"
           />
-          <button type="submit" className="btn-primary px-4 py-2">
+          <button type="submit" className="btn-primary">
             Search
           </button>
         </form>
@@ -62,7 +61,7 @@ export default function Events() {
           value={category}
           onChange={(e) => setParam('category', e.target.value)}
           aria-label="Category"
-          className={fieldClass}
+          className="field grow basis-36 sm:grow-0 sm:basis-auto"
         >
           <option value="">All categories</option>
           {EVENT_CATEGORIES.map((name) => (
@@ -74,14 +73,14 @@ export default function Events() {
           value={sort}
           onChange={(e) => setParam('sort', e.target.value)}
           aria-label="Sort by"
-          className={fieldClass}
+          className="field grow basis-36 sm:grow-0 sm:basis-auto"
         >
           <option value="soonest">Earliest date first</option>
           <option value="latest">Latest date first</option>
           <option value="newest">Recently added</option>
         </select>
 
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 py-2 text-sm">
           <input
             type="checkbox"
             checked={showPast}
@@ -93,19 +92,19 @@ export default function Events() {
 
       <div className="mt-8">
         {error && <Alert>{error}</Alert>}
-        {isLoading && <Loading />}
+        {isLoading && <Skeleton layout="cards" />}
 
         {!isLoading && !error && events.length === 0 && (
-          <div className="rounded-lg border border-slate-200 bg-white px-6 py-12 text-center">
-            <p className="text-slate-600">
-              {hasFilters ? 'No events match your filters.' : 'There are no upcoming events yet.'}
-            </p>
+          <EmptyState
+            title={hasFilters ? 'No events match your filters' : 'No upcoming events yet'}
+            text={hasFilters ? 'Try another word or category.' : 'New events appear here once they are approved.'}
+          >
             {(hasFilters || page > 1) && (
-              <button type="button" onClick={() => setSearchParams({})} className="btn-small mt-4">
+              <button type="button" onClick={() => setSearchParams({})} className="btn-secondary">
                 Clear filters
               </button>
             )}
-          </div>
+          </EmptyState>
         )}
 
         {!isLoading && !error && events.length > 0 && (
