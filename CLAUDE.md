@@ -22,7 +22,7 @@ It must be easy to demo and explain in a viva: keep it clean, simple and well st
 - [x] 1. Foundation, folder structure, database models, seed data
 - [x] 2. Authentication and role-based authorization
 - [x] 3. Event REST APIs and admin approval
-- [ ] 4. React pages: event listing, details, registration, forms
+- [x] 4. React pages: event listing, details, registration, forms
 - [ ] 5. Ticket QR, attendance, certificate
 - [ ] 6. Dashboards, UI polish, error handling, validation
 - [ ] 7. Deployment, testing, demo data, README
@@ -39,8 +39,7 @@ server/src/
   routes/        URL to controller mapping, one file per resource
   middleware/    auth (protect, optionalAuth, authorize), requireFields, validateId, rateLimiter,
                  notFound, errorHandler
-  utils/         ApiError, authCookie (sign JWT, set and clear cookie), generateTicketCode,
-                 addSeatInfo (registrationCount, seatsLeft, isRegistrationOpen)
+  utils/         ApiError, authCookie (sign JWT, set and clear cookie), generateTicketCode
   seed/          seed.js (npm run seed)
 client/src/
   main.jsx       entry point
@@ -48,9 +47,12 @@ client/src/
   index.css      Tailwind, primary color, button classes
   api/           axios.js (shared Axios instance), getErrorMessage.js
   context/       AuthContext (AuthProvider, useAuth)
+  hooks/         useEvents (loads the public event list)
   components/    layout: Layout, Navbar, Footer
                  route guards: ProtectedRoute, GuestRoute
-                 shared UI: FormField, Alert, Loading, StatusBadge, ApiStatus, PagePlaceholder
+                 shared UI: FormField, Alert, Loading, StatusBadge, Pagination
+                 events: EventGrid, EventCard, EventPoster, SeatsLabel, RegisterPanel
+                 student: RegistrationItem
                  organizer: EventForm, MyEventItem
                  admin: PendingEvents, PendingEventItem, CreateOrganizerForm, UsersTable
   utils/         dates.js, eventCategories.js (keep in sync with the Event model)
@@ -73,14 +75,26 @@ client/src/
 - `startsAt` must be in the future when creating or editing. This check is in the controller, not the model,
   because past events must still be saved (the seed has one).
 - Editing an approved or rejected event sends it back to `pending` and clears `rejectionReason`.
-- Past events cannot be edited. Capacity cannot go below the registration count.
+- Past events cannot be edited. Capacity cannot go below `registrationCount`.
 - Events with registrations cannot be deleted.
 - Only pending events can be reviewed. Rejecting needs a reason. An event that has started cannot be approved.
 - Unapproved events return 404 to everyone except their organizer and admins.
-- Registration is open only when the event is approved, in the future and has seats left (`isRegistrationOpen`).
-  **Milestone 4: the registration API must enforce this on the server**, not only hide the button.
+- `posterUrl` is optional and must be an http or https link. `EventPoster` shows a category poster without one.
+- `seatsLeft` and `isRegistrationOpen` are virtuals on the Event model. They are calculated, not stored.
 - Seed: only the Git workshop is in the past (approved, two students attended) for the certificate demo.
   All other events must stay in the future.
+
+## Registration rules
+
+- Only students register, only for approved events that have not started and have a free seat, and only once.
+- **Seats:** `Event.registrationCount` is stored. Registering increases it with one conditional
+  `findOneAndUpdate` (approved, upcoming, count < capacity), so simultaneous requests cannot overbook.
+- The count and the Registration always change together in a transaction (`mongoose.connection.transaction`).
+  Never create or delete a Registration, or change the count, any other way. Transactions need a replica set
+  (Atlas has one, a plain local `mongod` does not).
+- Changing capacity and deleting an event also check `registrationCount` inside the query itself.
+- Cancelling deletes the registration and frees the seat. It is blocked after the event starts or once attended.
+- If an approved event is edited, registered students keep their seats while it waits for re-approval.
 
 ## Deployment (Milestone 7)
 
@@ -107,6 +121,7 @@ client/src/
   to `errorHandler`, so controllers need no try/catch.
 - Error responses are `{ success: false, message }`. Success responses include `success: true`.
 - Read environment variables only through `config/env.js`. Never commit `.env`.
+- Public event filters live in the URL query string, not in component state.
 - Never pass `req.body` straight to a model. Pick the allowed fields, so clients cannot set `role` or `status`.
 - Use `requireFields(...)` for required text input. Detailed rules belong in the Mongoose models.
 - Never return passwords. Load the hash only with `.select('+password')`.

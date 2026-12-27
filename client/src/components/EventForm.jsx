@@ -13,15 +13,17 @@ const emptyForm = {
   venue: '',
   startsAt: '',
   capacity: '',
+  posterUrl: '',
 };
 
-const toForm = ({ title, description, category, venue, startsAt, capacity }) => ({
+const toForm = ({ title, description, category, venue, startsAt, capacity, posterUrl }) => ({
   title,
   description,
   category,
   venue,
   startsAt: toInputValue(startsAt),
   capacity,
+  posterUrl,
 });
 
 // Creates a new event, or edits one when the event prop is given.
@@ -98,6 +100,18 @@ export default function EventForm({ event, onSaved, onCancel }) {
           onChange={handleChange}
         />
       </div>
+
+      <FormField
+        label="Poster image link (optional)"
+        name="posterUrl"
+        type="url"
+        required={false}
+        value={form.posterUrl}
+        onChange={handleChange}
+        maxLength={500}
+        placeholder="https://"
+        hint="Without an image, a poster for the category is shown."
+      />
 
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={isSubmitting} className="btn-primary">

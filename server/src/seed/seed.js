@@ -128,6 +128,11 @@ const seed = async () => {
     { event: openMic._id, student: hamza._id },
   ]);
 
+  // Keep each event's stored count in step with its registrations.
+  for (const { event } of registrations) {
+    await Event.updateOne({ _id: event }, { $inc: { registrationCount: 1 } });
+  }
+
   console.log(`\nSeeded ${users.length} users, 6 events and ${registrations.length} registrations.`);
   console.log('\nDemo login credentials:');
   console.table(

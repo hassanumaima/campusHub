@@ -3,6 +3,11 @@ import mongoose from 'mongoose';
 export const EVENT_CATEGORIES = ['Technical', 'Cultural', 'Sports', 'Workshop', 'Seminar', 'Social'];
 export const EVENT_STATUSES = ['pending', 'approved', 'rejected'];
 
+const isWebLink = (value) => {
+  if (!value) return true; // the poster is optional
+  return URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol);
+};
+
 const eventSchema = new mongoose.Schema(
   {
     title: {
@@ -41,6 +46,20 @@ const eventSchema = new mongoose.Schema(
       max: [100000, 'Capacity cannot exceed 100000'],
       validate: { validator: Number.isInteger, message: 'Capacity must be a whole number' },
     },
+    // Changed only together with a Registration, see registrationController.
+    registrationCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    posterUrl: {
+      type: String,
+      cast: 'Poster link must be text',
+      trim: true,
+      maxlength: [500, 'Poster link cannot exceed 500 characters'],
+      validate: { validator: isWebLink, message: 'Poster link must start with http:// or https://' },
+      default: '',
+    },
     organizer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -58,8 +77,17 @@ const eventSchema = new mongoose.Schema(
       default: '',
     },
   },
-  { timestamps: true }
+  { timestamps: true, id: false, toJSON: { virtuals: true } }
 );
+
+// Virtuals are calculated when an event is sent as JSON. They are not stored.
+eventSchema.virtual('seatsLeft').get(function () {
+  return this.capacity - this.registrationCount;
+});
+
+eventSchema.virtual('isRegistrationOpen').get(function () {
+  return this.status === 'approved' && this.startsAt > new Date() && this.seatsLeft > 0;
+});
 
 // The public listing filters by status and sorts by date.
 eventSchema.index({ status: 1, startsAt: 1 });

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import getErrorMessage from '../api/getErrorMessage.js';
 import Alert from '../components/Alert.jsx';
 import FormField from '../components/FormField.jsx';
@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Login() {
   const { login } = useAuth();
+  const { state } = useLocation(); // the event to return to, if any
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,7 +61,7 @@ export default function Login() {
 
       <p className="mt-4 text-center text-sm text-slate-600">
         New student?{' '}
-        <Link to="/register" className="font-medium text-primary-700 hover:underline">
+        <Link to="/register" state={state} className="font-medium text-primary-700 hover:underline">
           Create an account
         </Link>
       </p>

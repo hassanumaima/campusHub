@@ -1,15 +1,19 @@
 import { Link } from 'react-router-dom';
-import ApiStatus from '../components/ApiStatus.jsx';
+import Alert from '../components/Alert.jsx';
+import EventGrid from '../components/EventGrid.jsx';
+import Loading from '../components/Loading.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import useEvents from '../hooks/useEvents.js';
 
 const roles = [
-  { title: 'Students', text: 'Find events, reserve a seat and get a ticket with a QR code.' },
-  { title: 'Organizers', text: 'Create events for your society and mark attendance by ticket code.' },
+  { title: 'Students', text: 'Find events, reserve a seat and keep your ticket codes in one place.' },
+  { title: 'Organizers', text: 'Publish events for your society and follow the registrations.' },
   { title: 'Admins', text: 'Review new events and approve or reject them.' },
 ];
 
 export default function Home() {
   const { user } = useAuth();
+  const { events, isLoading, error } = useEvents('upcoming=true&limit=3');
 
   return (
     <>
@@ -28,12 +32,24 @@ export default function Home() {
             {user ? 'Go to dashboard' : 'Create an account'}
           </Link>
         </div>
-        <div className="mt-8">
-          <ApiStatus />
-        </div>
       </section>
 
-      <section className="grid gap-6 border-t border-slate-200 pt-10 sm:grid-cols-3">
+      <section className="py-6">
+        <div className="mb-5 flex items-baseline justify-between gap-4">
+          <h2 className="text-xl font-bold text-slate-900">Coming up next</h2>
+          <Link to="/events" className="text-sm font-medium text-primary-700 hover:underline">
+            See all events
+          </Link>
+        </div>
+        {error && <Alert>{error}</Alert>}
+        {isLoading && <Loading />}
+        {!isLoading && !error && events.length === 0 && (
+          <p className="text-slate-600">There are no upcoming events yet. Please check again soon.</p>
+        )}
+        {!isLoading && !error && <EventGrid events={events} />}
+      </section>
+
+      <section className="mt-8 grid gap-6 border-t border-slate-200 pt-10 sm:grid-cols-3">
         {roles.map(({ title, text }) => (
           <div key={title}>
             <h2 className="font-semibold text-slate-900">{title}</h2>

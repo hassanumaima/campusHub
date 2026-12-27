@@ -1,7 +1,6 @@
 import { Event, EVENT_CATEGORIES } from '../models/Event.js';
 import { Registration } from '../models/Registration.js';
 import { ApiError } from '../utils/ApiError.js';
-import { addSeatInfo } from '../utils/addSeatInfo.js';
 
 // _id breaks ties, so events with equal dates keep a fixed order across pages.
 const SORT_OPTIONS = {
@@ -20,13 +19,22 @@ const toPositiveInt = (value, fallback, max) => {
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Pick only the fields an organizer may set. organizer and status are never read from the client.
-const pickEventFields = ({ title, description, category, venue, startsAt, capacity }) => ({
+const pickEventFields = ({
+  title,
+  description,
+  category,
+  venue,
+  startsAt,
+  capacity,
+  posterUrl,
+}) => ({
   title,
   description,
   category,
   venue,
   startsAt: new Date(startsAt),
   capacity,
+  posterUrl: posterUrl ?? '',
 });
 
 const checkStartsInFuture = (startsAt) => {
@@ -77,7 +85,7 @@ export const getEvents = async (req, res) => {
 
   res.json({
     success: true,
-    events: await addSeatInfo(events),
+    events,
     page,
     totalPages: Math.ceil(total / limit),
     total,
@@ -95,13 +103,16 @@ export const getEvent = async (req, res) => {
     throw new ApiError(404, 'Event not found');
   }
 
-  const [eventWithSeats] = await addSeatInfo([event]);
-  res.json({ success: true, event: eventWithSeats });
+  const isRegistered =
+    req.user?.role === 'student' &&
+    Boolean(await Registration.exists({ event: event._id, student: req.user._id }));
+
+  res.json({ success: true, event, isRegistered });
 };
 
 export const getMyEvents = async (req, res) => {
   const events = await Event.find({ organizer: req.user._id }).sort({ startsAt: -1 });
-  res.json({ success: true, events: await addSeatInfo(events) });
+  res.json({ success: true, events });
 };
 
 export const createEvent = async (req, res) => {
@@ -119,27 +130,30 @@ export const updateEvent = async (req, res) => {
   const fields = pickEventFields(req.body);
   checkStartsInFuture(fields.startsAt);
 
-  const registrationCount = await Registration.countDocuments({ event: event._id });
-  if (Number(fields.capacity) < registrationCount) {
-    throw new ApiError(
-      400,
-      `Capacity cannot be less than the ${registrationCount} students already registered`
-    );
-  }
-
   // Every edit goes back to the admin, so changes cannot skip approval.
-  event.set({ ...fields, status: 'pending', rejectionReason: '' });
-  await event.save();
-  res.json({ success: true, event });
+  const changes = { ...fields, status: 'pending', rejectionReason: '' };
+  event.set(changes);
+  await event.validate();
+
+  // The filter checks the capacity at the moment of saving, in case a student registers meanwhile.
+  const updated = await Event.findOneAndUpdate(
+    { _id: event._id, registrationCount: { $lte: event.capacity } },
+    changes,
+    { returnDocument: 'after' }
+  );
+  if (!updated) {
+    throw new ApiError(400, 'Capacity cannot be less than the number of registered students');
+  }
+  res.json({ success: true, event: updated });
 };
 
 export const deleteEvent = async (req, res) => {
   const event = await findOwnEvent(req.params.id, req.user);
 
-  if (await Registration.exists({ event: event._id })) {
+  const { deletedCount } = await Event.deleteOne({ _id: event._id, registrationCount: 0 });
+  if (deletedCount === 0) {
     throw new ApiError(400, 'Events with registrations cannot be deleted');
   }
 
-  await event.deleteOne();
   res.json({ success: true, message: 'Event deleted' });
 };

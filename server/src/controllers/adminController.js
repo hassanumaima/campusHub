@@ -1,7 +1,6 @@
 import { User, USER_ROLES } from '../models/User.js';
 import { Event, EVENT_STATUSES } from '../models/Event.js';
 import { ApiError } from '../utils/ApiError.js';
-import { addSeatInfo } from '../utils/addSeatInfo.js';
 
 export const createOrganizer = async (req, res) => {
   const { name, email, password, society } = req.body;
@@ -30,7 +29,7 @@ export const getAllEvents = async (req, res) => {
   const events = await Event.find(status ? { status } : {})
     .sort({ updatedAt: 1 })
     .populate('organizer', 'name society');
-  res.json({ success: true, events: await addSeatInfo(events) });
+  res.json({ success: true, events });
 };
 
 export const reviewEvent = async (req, res) => {

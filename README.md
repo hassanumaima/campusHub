@@ -3,7 +3,7 @@
 A University Society Event Management System built with the MERN stack.
 Students find and register for society events, organizers run them, and admins approve them.
 
-**Status:** Milestone 3 of 7 (event APIs and admin approval)
+**Status:** Milestone 4 of 7 (event pages and student registration)
 
 ## Tech stack
 
@@ -74,6 +74,17 @@ Created by `npm run seed`.
 | Organizer | `/organizer` | By an admin, on their dashboard  |
 | Admin     | `/admin`     | Seed script                      |
 
+## Pages
+
+| Page          | Who        | What it does                                              |
+| ------------- | ---------- | --------------------------------------------------------- |
+| `/`           | Everyone   | Next three upcoming events                                |
+| `/events`     | Everyone   | Search, filter, sort and page through events              |
+| `/events/:id` | Everyone   | Event details, students can register                      |
+| `/student`    | Students   | Upcoming and past registrations, ticket codes, cancelling |
+| `/organizer`  | Organizers | Create, edit and delete own events                        |
+| `/admin`      | Admins     | Approve events, create organizers, list users             |
+
 ## API
 
 | Method | Route                          | Access         | Description                                     |
@@ -89,6 +100,9 @@ Created by `npm run seed`.
 | POST   | `/api/events`                  | Organizer      | Create an event (always pending)                |
 | PUT    | `/api/events/:id`              | Event's owner  | Edit an event (goes back to pending)            |
 | DELETE | `/api/events/:id`              | Event's owner  | Delete an event that has no registrations       |
+| POST   | `/api/events/:id/register`     | Student        | Register and get a ticket code                  |
+| GET    | `/api/registrations/mine`      | Student        | Own registrations with event details            |
+| DELETE | `/api/registrations/:id`       | Student        | Cancel own registration before the event starts |
 | GET    | `/api/admin/events`            | Admin          | All events, optional `?status=` filter          |
 | PATCH  | `/api/admin/events/:id/status` | Admin          | Approve, or reject with a `reason`              |
 | GET    | `/api/admin/users`             | Admin          | List users, optional `?role=` filter            |

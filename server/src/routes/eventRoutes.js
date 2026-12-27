@@ -7,6 +7,7 @@ import {
   updateEvent,
   deleteEvent,
 } from '../controllers/eventController.js';
+import { registerForEvent } from '../controllers/registrationController.js';
 import { protect, authorize, optionalAuth } from '../middleware/auth.js';
 import { requireFields } from '../middleware/requireFields.js';
 import { validateId } from '../middleware/validateId.js';
@@ -25,5 +26,7 @@ router.get('/:id', validateId, optionalAuth, getEvent);
 router.post('/', organizerOnly, requireEventFields, createEvent);
 router.put('/:id', organizerOnly, validateId, requireEventFields, updateEvent);
 router.delete('/:id', organizerOnly, validateId, deleteEvent);
+
+router.post('/:id/register', protect, authorize('student'), validateId, registerForEvent);
 
 export default router;
