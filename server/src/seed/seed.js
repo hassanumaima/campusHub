@@ -22,7 +22,8 @@ const users = [
   { name: 'Usman Sheikh', email: 'usman@campushub.test', role: 'student', rollNumber: 'BBA-2024-008' },
 ];
 
-// Dates are relative to today, so the demo always has past and upcoming events.
+// Dates are relative to the day the seed runs. Only the Git workshop is in the past,
+// so that attendance and certificates can be demoed. Every other event is upcoming.
 const daysFromNow = (days, hour) => {
   const date = new Date();
   date.setDate(date.getDate() + days);
@@ -90,6 +91,7 @@ const buildEvents = (computing, arts) => [
     capacity: 500,
     organizer: arts._id,
     status: 'rejected',
+    rejectionReason: 'Events on the main lawn must end by 10 pm. Please choose an earlier time.',
   },
 ];
 

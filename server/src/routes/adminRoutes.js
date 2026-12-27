@@ -1,7 +1,13 @@
 import { Router } from 'express';
-import { createOrganizer, getUsers } from '../controllers/adminController.js';
+import {
+  createOrganizer,
+  getUsers,
+  getAllEvents,
+  reviewEvent,
+} from '../controllers/adminController.js';
 import { protect, authorize } from '../middleware/auth.js';
 import { requireFields } from '../middleware/requireFields.js';
+import { validateId } from '../middleware/validateId.js';
 
 const router = Router();
 
@@ -14,5 +20,8 @@ router.post(
   requireFields('name', 'email', 'password', 'society'),
   createOrganizer
 );
+
+router.get('/events', getAllEvents);
+router.patch('/events/:id/status', validateId, requireFields('status'), reviewEvent);
 
 export default router;

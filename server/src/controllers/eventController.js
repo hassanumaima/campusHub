@@ -1,0 +1,145 @@
+import { Event, EVENT_CATEGORIES } from '../models/Event.js';
+import { Registration } from '../models/Registration.js';
+import { ApiError } from '../utils/ApiError.js';
+import { addSeatInfo } from '../utils/addSeatInfo.js';
+
+// _id breaks ties, so events with equal dates keep a fixed order across pages.
+const SORT_OPTIONS = {
+  soonest: { startsAt: 1, _id: 1 },
+  latest: { startsAt: -1, _id: 1 },
+  newest: { createdAt: -1, _id: 1 },
+};
+
+// Reads a positive whole number from the query string, with a default and an upper limit.
+const toPositiveInt = (value, fallback, max) => {
+  const number = Number.parseInt(value, 10);
+  return number > 0 ? Math.min(number, max) : fallback;
+};
+
+// Makes characters such as ( and * match literally in a regular expression.
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Pick only the fields an organizer may set. organizer and status are never read from the client.
+const pickEventFields = ({ title, description, category, venue, startsAt, capacity }) => ({
+  title,
+  description,
+  category,
+  venue,
+  startsAt: new Date(startsAt),
+  capacity,
+});
+
+const checkStartsInFuture = (startsAt) => {
+  if (Number.isNaN(startsAt.getTime())) throw new ApiError(400, 'Start date is not valid');
+  if (startsAt <= new Date()) throw new ApiError(400, 'Start date must be in the future');
+};
+
+const findOwnEvent = async (eventId, user) => {
+  const event = await Event.findById(eventId);
+  if (!event) throw new ApiError(404, 'Event not found');
+  if (!event.organizer.equals(user._id)) {
+    throw new ApiError(403, 'You can only change your own events');
+  }
+  return event;
+};
+
+export const getEvents = async (req, res) => {
+  const { search, category, upcoming, sort = 'soonest' } = req.query;
+  const page = toPositiveInt(req.query.page, 1, 10000);
+  const limit = toPositiveInt(req.query.limit, 9, 50);
+
+  const filter = { status: 'approved' };
+
+  if (search) {
+    const pattern = new RegExp(escapeRegex(String(search).trim().slice(0, 100)), 'i');
+    filter.$or = [{ title: pattern }, { description: pattern }, { venue: pattern }];
+  }
+  if (category) {
+    if (!EVENT_CATEGORIES.includes(category)) {
+      throw new ApiError(400, `Category must be one of: ${EVENT_CATEGORIES.join(', ')}`);
+    }
+    filter.category = category;
+  }
+  if (upcoming === 'true') filter.startsAt = { $gt: new Date() };
+
+  if (!Object.hasOwn(SORT_OPTIONS, sort)) {
+    throw new ApiError(400, `Sort must be one of: ${Object.keys(SORT_OPTIONS).join(', ')}`);
+  }
+
+  const [events, total] = await Promise.all([
+    Event.find(filter)
+      .sort(SORT_OPTIONS[sort])
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate('organizer', 'name society'),
+    Event.countDocuments(filter),
+  ]);
+
+  res.json({
+    success: true,
+    events: await addSeatInfo(events),
+    page,
+    totalPages: Math.ceil(total / limit),
+    total,
+  });
+};
+
+export const getEvent = async (req, res) => {
+  const event = await Event.findById(req.params.id).populate('organizer', 'name society');
+
+  const isOwner = req.user && event?.organizer?._id.equals(req.user._id);
+  const isAdmin = req.user?.role === 'admin';
+
+  // 404 rather than 403, so the reply does not reveal that a hidden event exists.
+  if (!event || (event.status !== 'approved' && !isOwner && !isAdmin)) {
+    throw new ApiError(404, 'Event not found');
+  }
+
+  const [eventWithSeats] = await addSeatInfo([event]);
+  res.json({ success: true, event: eventWithSeats });
+};
+
+export const getMyEvents = async (req, res) => {
+  const events = await Event.find({ organizer: req.user._id }).sort({ startsAt: -1 });
+  res.json({ success: true, events: await addSeatInfo(events) });
+};
+
+export const createEvent = async (req, res) => {
+  const fields = pickEventFields(req.body);
+  checkStartsInFuture(fields.startsAt);
+
+  const event = await Event.create({ ...fields, organizer: req.user._id, status: 'pending' });
+  res.status(201).json({ success: true, event });
+};
+
+export const updateEvent = async (req, res) => {
+  const event = await findOwnEvent(req.params.id, req.user);
+  if (event.startsAt <= new Date()) throw new ApiError(400, 'Past events cannot be edited');
+
+  const fields = pickEventFields(req.body);
+  checkStartsInFuture(fields.startsAt);
+
+  const registrationCount = await Registration.countDocuments({ event: event._id });
+  if (Number(fields.capacity) < registrationCount) {
+    throw new ApiError(
+      400,
+      `Capacity cannot be less than the ${registrationCount} students already registered`
+    );
+  }
+
+  // Every edit goes back to the admin, so changes cannot skip approval.
+  event.set({ ...fields, status: 'pending', rejectionReason: '' });
+  await event.save();
+  res.json({ success: true, event });
+};
+
+export const deleteEvent = async (req, res) => {
+  const event = await findOwnEvent(req.params.id, req.user);
+
+  if (await Registration.exists({ event: event._id })) {
+    throw new ApiError(400, 'Events with registrations cannot be deleted');
+  }
+
+  await event.deleteOne();
+  res.json({ success: true, message: 'Event deleted' });
+};

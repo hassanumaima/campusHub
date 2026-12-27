@@ -3,7 +3,7 @@
 A University Society Event Management System built with the MERN stack.
 Students find and register for society events, organizers run them, and admins approve them.
 
-**Status:** Milestone 2 of 7 (authentication and roles)
+**Status:** Milestone 3 of 7 (event APIs and admin approval)
 
 ## Tech stack
 
@@ -76,15 +76,36 @@ Created by `npm run seed`.
 
 ## API
 
-| Method | Route                   | Access    | Description                            |
-| ------ | ----------------------- | --------- | -------------------------------------- |
-| GET    | `/api/health`           | Public    | API and database status                |
-| POST   | `/api/auth/register`    | Public    | Create a student account and log in    |
-| POST   | `/api/auth/login`       | Public    | Log in                                 |
-| POST   | `/api/auth/logout`      | Public    | Clear the login cookie                 |
-| GET    | `/api/auth/me`          | Logged in | Current user                           |
-| GET    | `/api/admin/users`      | Admin     | List users, optional `?role=` filter   |
-| POST   | `/api/admin/organizers` | Admin     | Create an organizer account            |
+| Method | Route                          | Access         | Description                                     |
+| ------ | ------------------------------ | -------------- | ----------------------------------------------- |
+| GET    | `/api/health`                  | Public         | API and database status                         |
+| POST   | `/api/auth/register`           | Public         | Create a student account and log in             |
+| POST   | `/api/auth/login`              | Public         | Log in                                          |
+| POST   | `/api/auth/logout`             | Public         | Clear the login cookie                          |
+| GET    | `/api/auth/me`                 | Logged in      | Current user                                    |
+| GET    | `/api/events`                  | Public         | Approved events, see the filters below          |
+| GET    | `/api/events/:id`              | Public         | One event with seats left                       |
+| GET    | `/api/events/mine`             | Organizer      | Own events with registration counts             |
+| POST   | `/api/events`                  | Organizer      | Create an event (always pending)                |
+| PUT    | `/api/events/:id`              | Event's owner  | Edit an event (goes back to pending)            |
+| DELETE | `/api/events/:id`              | Event's owner  | Delete an event that has no registrations       |
+| GET    | `/api/admin/events`            | Admin          | All events, optional `?status=` filter          |
+| PATCH  | `/api/admin/events/:id/status` | Admin          | Approve, or reject with a `reason`              |
+| GET    | `/api/admin/users`             | Admin          | List users, optional `?role=` filter            |
+| POST   | `/api/admin/organizers`        | Admin          | Create an organizer account                     |
+
+Unapproved events are visible only to their organizer and admins.
+
+Filters for `GET /api/events`, all optional:
+
+| Parameter  | Values                                                                     |
+| ---------- | -------------------------------------------------------------------------- |
+| `search`   | Text to find in the title, description or venue                            |
+| `category` | `Technical`, `Cultural`, `Sports`, `Workshop`, `Seminar`, `Social`         |
+| `upcoming` | `true` hides past events                                                   |
+| `sort`     | `soonest` (default), `latest`, `newest`                                    |
+| `page`     | Page number, default 1                                                     |
+| `limit`    | Events per page, default 9, at most 50                                     |
 
 Limits per IP address: 10 failed logins per 15 minutes and 20 registration attempts per hour.
 Restarting the server resets them.

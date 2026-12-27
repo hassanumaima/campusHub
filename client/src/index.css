@@ -22,6 +22,10 @@
     @apply inline-block rounded-md bg-primary-600 px-5 py-2.5 font-medium text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
+  .btn-small {
+    @apply rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
   .btn-secondary {
     @apply inline-block rounded-md border border-slate-300 bg-white px-5 py-2.5 font-medium text-slate-700 transition-colors hover:bg-slate-100;
   }

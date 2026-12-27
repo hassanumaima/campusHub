@@ -4,6 +4,7 @@ import getErrorMessage from '../api/getErrorMessage.js';
 import Alert from '../components/Alert.jsx';
 import CreateOrganizerForm from '../components/CreateOrganizerForm.jsx';
 import Loading from '../components/Loading.jsx';
+import PendingEvents from '../components/PendingEvents.jsx';
 import UsersTable from '../components/UsersTable.jsx';
 
 export default function AdminDashboard() {
@@ -34,9 +35,13 @@ export default function AdminDashboard() {
   return (
     <>
       <h1 className="text-2xl font-bold text-slate-900">Admin dashboard</h1>
-      <p className="mt-1 text-slate-600">Event approvals and stats will be added in later milestones.</p>
+      <p className="mt-1 text-slate-600">Review events and manage accounts.</p>
 
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-3">
+      <div className="mt-8">
+        <PendingEvents />
+      </div>
+
+      <div className="mt-10 grid items-start gap-8 lg:grid-cols-3">
         <section className="rounded-lg border border-slate-200 bg-white p-5">
           <h2 className="mb-4 text-lg font-semibold text-slate-900">Create organizer</h2>
           <CreateOrganizerForm onCreated={loadUsers} />

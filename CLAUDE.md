@@ -21,7 +21,7 @@ It must be easy to demo and explain in a viva: keep it clean, simple and well st
 
 - [x] 1. Foundation, folder structure, database models, seed data
 - [x] 2. Authentication and role-based authorization
-- [ ] 3. Event REST APIs and admin approval
+- [x] 3. Event REST APIs and admin approval
 - [ ] 4. React pages: event listing, details, registration, forms
 - [ ] 5. Ticket QR, attendance, certificate
 - [ ] 6. Dashboards, UI polish, error handling, validation
@@ -37,8 +37,10 @@ server/src/
   models/        User, Event, Registration
   controllers/   request logic, one file per resource
   routes/        URL to controller mapping, one file per resource
-  middleware/    auth (protect, authorize), requireFields, rateLimiter, notFound, errorHandler
-  utils/         ApiError, authCookie (sign JWT, set and clear cookie), generateTicketCode
+  middleware/    auth (protect, optionalAuth, authorize), requireFields, validateId, rateLimiter,
+                 notFound, errorHandler
+  utils/         ApiError, authCookie (sign JWT, set and clear cookie), generateTicketCode,
+                 addSeatInfo (registrationCount, seatsLeft, isRegistrationOpen)
   seed/          seed.js (npm run seed)
 client/src/
   main.jsx       entry point
@@ -48,8 +50,10 @@ client/src/
   context/       AuthContext (AuthProvider, useAuth)
   components/    layout: Layout, Navbar, Footer
                  route guards: ProtectedRoute, GuestRoute
-                 shared UI: FormField, Alert, Loading, ApiStatus, PagePlaceholder
-                 admin: CreateOrganizerForm, UsersTable
+                 shared UI: FormField, Alert, Loading, StatusBadge, ApiStatus, PagePlaceholder
+                 organizer: EventForm, MyEventItem
+                 admin: PendingEvents, PendingEventItem, CreateOrganizerForm, UsersTable
+  utils/         dates.js, eventCategories.js (keep in sync with the Event model)
   pages/         one component per route
 ```
 
@@ -62,6 +66,21 @@ client/src/
 - Public registration always creates a student. Only an admin creates organizers. Admins come from the seed.
 - `ProtectedRoute` is only for the user interface. Every protected API route needs its own `protect` and `authorize`.
 - Dashboard paths match the role name: `/student`, `/organizer`, `/admin`.
+
+## Event rules
+
+- A new event is always `pending`. `organizer` comes from `req.user`, never from the client.
+- `startsAt` must be in the future when creating or editing. This check is in the controller, not the model,
+  because past events must still be saved (the seed has one).
+- Editing an approved or rejected event sends it back to `pending` and clears `rejectionReason`.
+- Past events cannot be edited. Capacity cannot go below the registration count.
+- Events with registrations cannot be deleted.
+- Only pending events can be reviewed. Rejecting needs a reason. An event that has started cannot be approved.
+- Unapproved events return 404 to everyone except their organizer and admins.
+- Registration is open only when the event is approved, in the future and has seats left (`isRegistrationOpen`).
+  **Milestone 4: the registration API must enforce this on the server**, not only hide the button.
+- Seed: only the Git workshop is in the past (approved, two students attended) for the certificate demo.
+  All other events must stay in the future.
 
 ## Deployment (Milestone 7)
 

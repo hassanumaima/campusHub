@@ -12,8 +12,7 @@ const verifyToken = (token) => {
   }
 };
 
-// Requires login. Makes the current user available as req.user.
-export const protect = async (req, res, next) => {
+const getUserFromCookie = async (req) => {
   const token = req.cookies[COOKIE_NAME];
   if (!token) throw new ApiError(401, 'Please log in to continue');
 
@@ -22,8 +21,22 @@ export const protect = async (req, res, next) => {
   // Load the user on every request, so a deleted user or changed role takes effect at once.
   const user = await User.findById(userId);
   if (!user) throw new ApiError(401, 'This account no longer exists');
+  return user;
+};
 
-  req.user = user;
+// Requires login. Makes the current user available as req.user.
+export const protect = async (req, res, next) => {
+  req.user = await getUserFromCookie(req);
+  next();
+};
+
+// For public routes that show more to some users. Guests continue without req.user.
+export const optionalAuth = async (req, res, next) => {
+  try {
+    req.user = await getUserFromCookie(req);
+  } catch (error) {
+    if (error.statusCode !== 401) throw error;
+  }
   next();
 };
 

@@ -27,6 +27,7 @@ const eventSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Venue is required'],
       trim: true,
+      maxlength: [120, 'Venue cannot exceed 120 characters'],
     },
     startsAt: {
       type: Date,
@@ -34,8 +35,10 @@ const eventSchema = new mongoose.Schema(
     },
     capacity: {
       type: Number,
+      cast: 'Capacity must be a number',
       required: [true, 'Capacity is required'],
       min: [1, 'Capacity must be at least 1'],
+      max: [100000, 'Capacity cannot exceed 100000'],
       validate: { validator: Number.isInteger, message: 'Capacity must be a whole number' },
     },
     organizer: {
@@ -47,6 +50,12 @@ const eventSchema = new mongoose.Schema(
       type: String,
       enum: { values: EVENT_STATUSES, message: '{VALUE} is not a valid status' },
       default: 'pending',
+    },
+    rejectionReason: {
+      type: String,
+      trim: true,
+      maxlength: [300, 'Reason cannot exceed 300 characters'],
+      default: '',
     },
   },
   { timestamps: true }
