@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-  withCredentials: true, // send the login cookie with each request (Milestone 2)
+  withCredentials: true, // send the login cookie with each request
   timeout: 10000,
 });
 

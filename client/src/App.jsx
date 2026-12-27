@@ -1,9 +1,14 @@
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
+import GuestRoute from './components/GuestRoute.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Home from './pages/Home.jsx';
 import Events from './pages/Events.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
+import StudentDashboard from './pages/StudentDashboard.jsx';
+import OrganizerDashboard from './pages/OrganizerDashboard.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -12,8 +17,22 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="events" element={<Events />} />
-        <Route path="login" element={<Login />} />
-        <Route path="register" element={<Register />} />
+
+        <Route element={<GuestRoute />}>
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+        </Route>
+
+        <Route element={<ProtectedRoute role="student" />}>
+          <Route path="student" element={<StudentDashboard />} />
+        </Route>
+        <Route element={<ProtectedRoute role="organizer" />}>
+          <Route path="organizer" element={<OrganizerDashboard />} />
+        </Route>
+        <Route element={<ProtectedRoute role="admin" />}>
+          <Route path="admin" element={<AdminDashboard />} />
+        </Route>
+
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import ApiStatus from '../components/ApiStatus.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const roles = [
   { title: 'Students', text: 'Find events, reserve a seat and get a ticket with a QR code.' },
@@ -8,6 +9,8 @@ const roles = [
 ];
 
 export default function Home() {
+  const { user } = useAuth();
+
   return (
     <>
       <section className="max-w-2xl py-6 sm:py-12">
@@ -21,8 +24,8 @@ export default function Home() {
           <Link to="/events" className="btn-primary">
             Browse events
           </Link>
-          <Link to="/register" className="btn-secondary">
-            Create an account
+          <Link to={user ? `/${user.role}` : '/register'} className="btn-secondary">
+            {user ? 'Go to dashboard' : 'Create an account'}
           </Link>
         </div>
         <div className="mt-8">

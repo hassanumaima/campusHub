@@ -24,6 +24,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Password is required'],
       minlength: [8, 'Password must be at least 8 characters'],
+      validate: {
+        // bcrypt ignores everything after 72 bytes
+        validator: (value) => Buffer.byteLength(value) <= 72,
+        message: 'Password is too long',
+      },
       select: false, // left out of query results unless asked for with .select('+password')
     },
     role: {
@@ -35,6 +40,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
       uppercase: true,
+      maxlength: [30, 'Roll number cannot exceed 30 characters'],
       required: [
         function () {
           return this.role === 'student';
@@ -45,6 +51,7 @@ const userSchema = new mongoose.Schema(
     society: {
       type: String,
       trim: true,
+      maxlength: [80, 'Society cannot exceed 80 characters'],
       required: [
         function () {
           return this.role === 'organizer';

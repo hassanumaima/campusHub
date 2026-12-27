@@ -19,7 +19,7 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-block rounded-md bg-primary-600 px-5 py-2.5 font-medium text-white transition-colors hover:bg-primary-700;
+    @apply inline-block rounded-md bg-primary-600 px-5 py-2.5 font-medium text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-secondary {

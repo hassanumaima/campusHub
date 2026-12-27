@@ -15,12 +15,12 @@ It must be easy to demo and explain in a viva: keep it clean, simple and well st
 
 - Client: React (Vite), React Router, Tailwind CSS v4, Axios, JavaScript (no TypeScript)
 - Server: Node.js, Express 5, MongoDB Atlas with Mongoose 9, MVC
-- Auth (Milestone 2): JWT in httpOnly cookies, bcryptjs
+- Auth: JWT in an httpOnly cookie, bcryptjs, express-rate-limit
 
 ## Roadmap
 
 - [x] 1. Foundation, folder structure, database models, seed data
-- [ ] 2. Authentication and role-based authorization
+- [x] 2. Authentication and role-based authorization
 - [ ] 3. Event REST APIs and admin approval
 - [ ] 4. React pages: event listing, details, registration, forms
 - [ ] 5. Ticket QR, attendance, certificate
@@ -37,17 +37,39 @@ server/src/
   models/        User, Event, Registration
   controllers/   request logic, one file per resource
   routes/        URL to controller mapping, one file per resource
-  middleware/    notFound, errorHandler
-  utils/         ApiError, generateTicketCode
+  middleware/    auth (protect, authorize), requireFields, rateLimiter, notFound, errorHandler
+  utils/         ApiError, authCookie (sign JWT, set and clear cookie), generateTicketCode
   seed/          seed.js (npm run seed)
 client/src/
   main.jsx       entry point
   App.jsx        all routes
   index.css      Tailwind, primary color, button classes
-  api/           axios.js (shared Axios instance)
-  components/    shared UI: Layout, Navbar, Footer, ApiStatus, PagePlaceholder
+  api/           axios.js (shared Axios instance), getErrorMessage.js
+  context/       AuthContext (AuthProvider, useAuth)
+  components/    layout: Layout, Navbar, Footer
+                 route guards: ProtectedRoute, GuestRoute
+                 shared UI: FormField, Alert, Loading, ApiStatus, PagePlaceholder
+                 admin: CreateOrganizerForm, UsersTable
   pages/         one component per route
 ```
+
+## Authentication
+
+- Login sets a 7-day JWT in the httpOnly cookie `token`. Never put the token in localStorage or a response body.
+- Cookie: `secure: false, sameSite: 'lax'` in development; `secure: true, sameSite: 'strict'` in production.
+- `protect` loads the user from the database into `req.user`. `authorize(...roles)` must come after it.
+- Status codes: 401 means not logged in, 403 means logged in with the wrong role.
+- Public registration always creates a student. Only an admin creates organizers. Admins come from the seed.
+- `ProtectedRoute` is only for the user interface. Every protected API route needs its own `protect` and `authorize`.
+- Dashboard paths match the role name: `/student`, `/organizer`, `/admin`.
+
+## Deployment (Milestone 7)
+
+- Prefer serving the client and the API from the same domain, for example Express serving `client/dist`,
+  because some browsers block cross-site cookies. The production cookie (`sameSite: 'strict'`) relies on this.
+- Set `VITE_API_URL=/api` for the client build, `NODE_ENV=production`, and use HTTPS.
+- Behind a hosting proxy, set Express `trust proxy`, or the rate limiter sees every user as one IP address.
+- The seed is disabled in production, so plan how the first admin account is created. Do not use the demo passwords.
 
 ## Commands
 
@@ -59,12 +81,15 @@ client/src/
 - Work on one milestone at a time. Show a short plan and wait for approval before coding.
 - No over-engineering. Add a package or abstraction only when the current milestone needs it.
 - ES modules everywhere. Server imports need the `.js` extension.
-- Server: named exports, except routers and `app`, which are default exports. Client: default export per component.
+- Server: named exports, except routers and `app`, which are default exports. Client: default export per component
+  (AuthContext uses named exports).
 - Short comments only where the logic is not obvious.
 - Errors: `throw new ApiError(status, message)`. Express 5 forwards errors from async handlers
   to `errorHandler`, so controllers need no try/catch.
 - Error responses are `{ success: false, message }`. Success responses include `success: true`.
 - Read environment variables only through `config/env.js`. Never commit `.env`.
+- Never pass `req.body` straight to a model. Pick the allowed fields, so clients cannot set `role` or `status`.
+- Use `requireFields(...)` for required text input. Detailed rules belong in the Mongoose models.
 - Never return passwords. Load the hash only with `.select('+password')`.
 - Create users with `create()` or `save()`, not `insertMany()` or `updateOne()`, which skip password hashing.
 - Client: call the API only through `api/axios.js`. Use the `primary` color, not a raw Tailwind color, for branding.
