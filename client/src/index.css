@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+/* The one primary color. Change it here and the whole site follows. */
+@theme {
+  --color-primary-50: var(--color-indigo-50);
+  --color-primary-600: var(--color-indigo-600);
+  --color-primary-700: var(--color-indigo-700);
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-600;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-block rounded-md bg-primary-600 px-5 py-2.5 font-medium text-white transition-colors hover:bg-primary-700;
+  }
+
+  .btn-secondary {
+    @apply inline-block rounded-md border border-slate-300 bg-white px-5 py-2.5 font-medium text-slate-700 transition-colors hover:bg-slate-100;
+  }
+}

@@ -1,0 +1,20 @@
+import express from 'express';
+import cors from 'cors';
+import { env } from './config/env.js';
+import healthRoutes from './routes/healthRoutes.js';
+import { notFound } from './middleware/notFound.js';
+import { errorHandler } from './middleware/errorHandler.js';
+
+const app = express();
+
+// credentials: true lets the browser send the login cookie (Milestone 2).
+app.use(cors({ origin: env.clientUrl, credentials: true }));
+app.use(express.json());
+
+app.use('/api/health', healthRoutes);
+
+// These must stay last, after all routes.
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
