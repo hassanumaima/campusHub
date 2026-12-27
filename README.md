@@ -7,7 +7,7 @@ Students find and register for society events, organizers run them, and admins a
 
 ## Tech stack
 
-- **Client:** React (Vite), React Router, Tailwind CSS, Axios
+- **Client:** React (Vite), React Router, Tailwind CSS, Axios, Motion
 - **Server:** Node.js, Express, MongoDB Atlas, Mongoose
 - **Auth:** JWT in an httpOnly cookie, bcrypt password hashing, role-based access
 

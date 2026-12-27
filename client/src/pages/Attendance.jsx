@@ -5,6 +5,7 @@ import getErrorMessage from '../api/getErrorMessage.js';
 import Alert from '../components/Alert.jsx';
 import AttendanceTable from '../components/AttendanceTable.jsx';
 import FormField from '../components/FormField.jsx';
+import SuccessTick from '../components/SuccessTick.jsx';
 import Skeleton from '../components/Skeleton.jsx';
 import { formatDateTime, isPast } from '../utils/dates.js';
 
@@ -13,7 +14,7 @@ export default function Attendance() {
   const [data, setData] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [ticketCode, setTicketCode] = useState('');
-  const [result, setResult] = useState(null); // { type, message } of the last action
+  const [result, setResult] = useState(null); // { type, message, markedAt } of the last action
   const [isSubmitting, setIsSubmitting] = useState(false);
   const formRef = useRef(null);
 
@@ -32,12 +33,12 @@ export default function Attendance() {
   }, [loadAttendance]);
 
   // Used by both actions: run the request, show its message, then reload the list.
-  const runAction = async (request) => {
+  const runAction = async (request, extra) => {
     setResult(null);
     setIsSubmitting(true);
     try {
       const response = await request();
-      setResult({ type: 'success', message: response.data.message });
+      setResult({ type: 'success', message: response.data.message, ...extra });
       await loadAttendance();
       return true;
     } catch (err) {
@@ -54,7 +55,9 @@ export default function Attendance() {
       setResult({ type: 'error', message: "Enter the code from the student's ticket" });
       return;
     }
-    const isMarked = await runAction(() => api.post(`/events/${id}/attendance`, { ticketCode }));
+    const isMarked = await runAction(() => api.post(`/events/${id}/attendance`, { ticketCode }), {
+      markedAt: Date.now(),
+    });
     if (isMarked) setTicketCode('');
     // Ready for the next student in the queue.
     formRef.current?.elements.ticketCode.focus();
@@ -83,7 +86,19 @@ export default function Attendance() {
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-3">
         <section className="space-y-4 card p-5">
           <h2 className="section-title">Mark attendance</h2>
-          {result && <Alert type={result.type}>{result.message}</Alert>}
+          {result && (
+            <Alert type={result.type}>
+              {result.markedAt ? (
+                // The key replays the tick for every student.
+                <span key={result.markedAt} className="flex items-center gap-2.5 text-base font-semibold">
+                  <SuccessTick className="size-7" />
+                  <span className="min-w-0 break-words">{result.message}</span>
+                </span>
+              ) : (
+                result.message
+              )}
+            </Alert>
+          )}
 
           {isOpen ? (
             <form ref={formRef} onSubmit={handleMark} noValidate className="space-y-4">

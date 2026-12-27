@@ -1,3 +1,5 @@
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { createContext, useCallback, useContext, useState } from 'react';
 
 const ToastContext = createContext(null);
@@ -35,21 +37,27 @@ export function ToastProvider({ children }) {
         aria-live="polite"
         className="pointer-events-none fixed inset-x-4 bottom-4 z-50 space-y-2 sm:left-auto sm:w-96 print:hidden"
       >
-        {toasts.map(({ id, message, type }) => (
-          <div
-            key={id}
-            className={`pointer-events-auto flex items-start justify-between gap-3 rounded-md border border-l-4 border-slate-200 bg-white p-4 text-sm shadow-lg ${styles[type]}`}
-          >
-            <p className="min-w-0 break-words text-slate-900">{message}</p>
-            <button
-              type="button"
-              onClick={() => hideToast(id)}
-              className="shrink-0 font-medium text-slate-500 hover:text-slate-900"
+        <AnimatePresence>
+          {toasts.map(({ id, message, type }) => (
+            <m.div
+              key={id}
+              initial={{ opacity: 0, x: 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 40 }}
+              transition={{ duration: 0.2 }}
+              className={`pointer-events-auto flex items-start justify-between gap-3 rounded-md border border-l-4 border-slate-200 bg-white p-4 text-sm shadow-lg ${styles[type]}`}
             >
-              Dismiss
-            </button>
-          </div>
-        ))}
+              <p className="min-w-0 break-words text-slate-900">{message}</p>
+              <button
+                type="button"
+                onClick={() => hideToast(id)}
+                className="shrink-0 font-medium text-slate-500 hover:text-slate-900"
+              >
+                Dismiss
+              </button>
+            </m.div>
+          ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );

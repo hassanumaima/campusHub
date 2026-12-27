@@ -1,3 +1,4 @@
+import { LazyMotion, MotionConfig, domMax } from 'motion/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
@@ -10,13 +11,19 @@ import './index.css';
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
-      <BrowserRouter>
-        <ToastProvider>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
-        </ToastProvider>
-      </BrowserRouter>
+      {/* LazyMotion with the small "m" components keeps unused parts of the library out of the bundle.
+          reducedMotion="user" switches off movement for people who asked their device for that. */}
+      <LazyMotion features={domMax} strict>
+        <MotionConfig reducedMotion="user">
+          <BrowserRouter>
+            <ToastProvider>
+              <AuthProvider>
+                <App />
+              </AuthProvider>
+            </ToastProvider>
+          </BrowserRouter>
+        </MotionConfig>
+      </LazyMotion>
     </ErrorBoundary>
   </StrictMode>
 );

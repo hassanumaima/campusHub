@@ -1,7 +1,9 @@
+import * as m from 'motion/react-m';
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { slide } from '../utils/motion.js';
 
 const guestLinks = [
   { to: '/login', label: 'Log in' },
@@ -9,8 +11,8 @@ const guestLinks = [
 ];
 
 const linkClass = ({ isActive }) =>
-  `block rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-    isActive ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:bg-slate-100'
+  `relative block rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
+    isActive ? 'text-primary-700' : 'text-slate-600 hover:text-slate-900'
   }`;
 
 export default function Navbar() {
@@ -37,9 +39,9 @@ export default function Navbar() {
   };
 
   return (
-    <header className="border-b border-slate-200 bg-white print:hidden">
+    <header className="relative z-10 border-b border-slate-200 bg-white shadow-sm shadow-primary-950/5 print:hidden">
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between px-4 py-3 sm:px-6">
-        <Link to="/" onClick={closeMenu} className="text-lg font-bold text-primary-700">
+        <Link to="/" onClick={closeMenu} className="text-xl font-extrabold tracking-tight text-primary-700">
           CampusHub
         </Link>
 
@@ -60,7 +62,19 @@ export default function Navbar() {
           {links.map(({ to, label }) => (
             <li key={to}>
               <NavLink to={to} onClick={closeMenu} className={linkClass}>
-                {label}
+                {({ isActive }) => (
+                  <>
+                    {/* Same layoutId on every link, so the background slides to the new page. */}
+                    {isActive && (
+                      <m.span
+                        layoutId="active-page"
+                        transition={slide}
+                        className="absolute inset-0 rounded-md bg-primary-100"
+                      />
+                    )}
+                    <span className="relative">{label}</span>
+                  </>
+                )}
               </NavLink>
             </li>
           ))}

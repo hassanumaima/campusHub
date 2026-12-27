@@ -1,6 +1,7 @@
+import * as m from 'motion/react-m';
 import { Link } from 'react-router-dom';
 import useFetch from '../hooks/useFetch.js';
-import { formatPercent } from '../utils/format.js';
+import { staggerOnLoad } from '../utils/motion.js';
 import Alert from './Alert.jsx';
 import BarChart from './BarChart.jsx';
 import Skeleton from './Skeleton.jsx';
@@ -17,8 +18,8 @@ export default function AdminOverview() {
   return (
     <div className="space-y-6">
       {events.pending > 0 && (
-        <p className="card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-          <span className="font-medium text-slate-900">
+        <p className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary-200 bg-primary-50 px-5 py-4">
+          <span className="font-semibold text-primary-950">
             {events.pending} {events.pending === 1 ? 'event is' : 'events are'} waiting for your approval.
           </span>
           <Link to="?tab=approvals" className="btn-small">
@@ -27,24 +28,28 @@ export default function AdminOverview() {
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <m.div {...staggerOnLoad} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
+          icon="users"
           label="Users"
           value={users.student + users.organizer + users.admin}
           detail={`Students ${users.student}, organizers ${users.organizer}, admins ${users.admin}`}
         />
         <StatCard
+          icon="calendar"
           label="Events"
           value={events.approved + events.pending + events.rejected}
           detail={`Approved ${events.approved}, pending ${events.pending}, rejected ${events.rejected}`}
         />
-        <StatCard label="Registrations" value={registrations} detail="For all events" />
+        <StatCard icon="ticket" label="Registrations" value={registrations} detail="For all events" />
         <StatCard
+          icon="chart"
           label="Attendance rate"
-          value={formatPercent(attendance.rate)}
+          value={attendance.rate}
+          suffix="%"
           detail={`${attendance.attended} of ${attendance.registered} attended past events`}
         />
-      </div>
+      </m.div>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <BarChart

@@ -6,6 +6,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { isPast } from '../utils/dates.js';
 import Alert from './Alert.jsx';
+import Confetti from './Confetti.jsx';
+import NewTicket from './NewTicket.jsx';
 
 // Shows the right message or button for this visitor. The server checks every rule again.
 export default function RegisterPanel({ event, isRegistered, onChange }) {
@@ -13,13 +15,20 @@ export default function RegisterPanel({ event, isRegistered, onChange }) {
   const showToast = useToast();
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Set only after registering just now: { ticketCode, origin } for the ticket and the confetti.
+  const [celebration, setCelebration] = useState(null);
 
-  const handleRegister = async () => {
+  const handleRegister = async (e) => {
+    const { left, top, width } = e.currentTarget.getBoundingClientRect();
     setError('');
     setIsSubmitting(true);
 
     try {
-      await api.post(`/events/${event._id}/register`);
+      const { data } = await api.post(`/events/${event._id}/register`);
+      setCelebration({
+        ticketCode: data.registration.ticketCode,
+        origin: { x: left + width / 2, y: top },
+      });
       showToast('You are registered. Your ticket is on your dashboard.');
     } catch (err) {
       setError(getErrorMessage(err));
@@ -33,7 +42,14 @@ export default function RegisterPanel({ event, isRegistered, onChange }) {
     if (isRegistered) {
       return (
         <>
-          <p className="font-medium text-green-800">You are registered for this event.</p>
+          {celebration ? (
+            <>
+              <NewTicket ticketCode={celebration.ticketCode} />
+              <Confetti origin={celebration.origin} />
+            </>
+          ) : (
+            <p className="font-medium text-green-800">You are registered for this event.</p>
+          )}
           <Link to="/student" className="btn-secondary w-full text-center">
             View my ticket
           </Link>

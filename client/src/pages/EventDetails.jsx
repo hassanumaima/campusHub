@@ -60,7 +60,7 @@ export default function EventDetails() {
 
       <div className="mt-4 grid items-start gap-8 lg:grid-cols-3">
         <article className="min-w-0 lg:col-span-2">
-          <EventPoster event={event} className="h-56 rounded-lg sm:h-80" />
+          <EventPoster event={event} className="h-56 rounded-2xl shadow-xl shadow-primary-950/10 sm:h-96" />
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <h1 className="page-title min-w-0 break-words">{event.title}</h1>
             {event.status !== 'approved' && <StatusBadge status={event.status} />}

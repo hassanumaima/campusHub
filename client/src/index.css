@@ -3,8 +3,15 @@
 /* The one primary color. Change it here and the whole site follows. */
 @theme {
   --color-primary-50: var(--color-indigo-50);
+  --color-primary-100: var(--color-indigo-100);
+  --color-primary-200: var(--color-indigo-200);
+  --color-primary-300: var(--color-indigo-300);
+  --color-primary-500: var(--color-indigo-500);
   --color-primary-600: var(--color-indigo-600);
   --color-primary-700: var(--color-indigo-700);
+  --color-primary-800: var(--color-indigo-800);
+  --color-primary-900: var(--color-indigo-900);
+  --color-primary-950: var(--color-indigo-950);
 }
 
 @layer base {
@@ -27,15 +34,57 @@
 
   /* Shared building blocks, so that every page looks the same. */
   .page-title {
-    @apply text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl;
+    @apply text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl;
   }
 
   .section-title {
-    @apply text-lg font-semibold text-slate-900;
+    @apply text-xl font-bold tracking-tight text-slate-900;
   }
 
   .card {
-    @apply rounded-lg border border-slate-200 bg-white;
+    @apply rounded-xl border border-slate-200 bg-white shadow-sm shadow-primary-950/5;
+  }
+
+  .card-lift {
+    @apply transition duration-200 ease-out hover:border-primary-200 hover:shadow-xl hover:shadow-primary-950/10 motion-safe:hover:-translate-y-1;
+  }
+
+  .icon-chip {
+    @apply inline-flex size-9 items-center justify-center rounded-lg bg-primary-100 text-primary-700;
+  }
+
+  /* A section as wide as the window, with its content still in line with the rest of the page. */
+  .full-bleed {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+  }
+
+  /* Soft gradient behind the Home hero. Only the ::before layer moves, which is cheap to draw. */
+  .hero {
+    @apply relative isolate overflow-hidden bg-primary-50;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    z-index: -1;
+    background:
+      radial-gradient(closest-side at 25% 35%, var(--color-primary-200), transparent),
+      radial-gradient(closest-side at 75% 60%, var(--color-primary-300), transparent);
+    opacity: 0.7;
+    animation: drift 16s ease-in-out infinite alternate;
+  }
+
+  .grow-in {
+    animation: grow-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero::before,
+    .grow-in {
+      animation: none;
+    }
   }
 
   .field {
@@ -49,11 +98,11 @@
   .btn-primary,
   .btn-secondary,
   .btn-small {
-    @apply inline-block cursor-pointer rounded-md text-center font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-block cursor-pointer rounded-md text-center font-semibold transition duration-150 motion-safe:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-primary {
-    @apply bg-primary-600 px-5 py-2.5 text-white hover:bg-primary-700;
+    @apply bg-primary-600 px-5 py-2.5 text-white shadow-md shadow-primary-600/25 hover:bg-primary-700 hover:shadow-lg hover:shadow-primary-600/30;
   }
 
   .btn-secondary {
@@ -62,5 +111,20 @@
 
   .btn-small {
     @apply border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-100;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate(-6%, -4%);
+  }
+  to {
+    transform: translate(6%, 5%) scale(1.1);
+  }
+}
+
+@keyframes grow-in {
+  from {
+    width: 0;
   }
 }

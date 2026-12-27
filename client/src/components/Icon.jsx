@@ -1,0 +1,28 @@
+// Simple line icons (SVG paths). They are decoration, so screen readers skip them.
+const paths = {
+  search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l4 4',
+  seat: 'M7 4v9h10V4M5 11v5h14v-5M7 16v4M17 16v4',
+  ticket: 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4V7zM14 7v2M14 11v2M14 15v2',
+  award: 'M12 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM9 13l-1.5 7 4.5-2.5 4.5 2.5L15 13',
+  calendar: 'M5 6h14v14H5V6zM5 10h14M9 4v4M15 4v4',
+  pin: 'M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11zM12 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+  users: 'M9 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM3 19a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a6 6 0 0 1 3 5',
+  chart: 'M5 20V11M12 20V4M19 20v-6',
+};
+
+export default function Icon({ name, className = 'size-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}

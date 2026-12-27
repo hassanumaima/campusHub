@@ -13,7 +13,7 @@ It must be easy to demo and explain in a viva: keep it clean, simple and well st
 
 ## Stack
 
-- Client: React (Vite), React Router, Tailwind CSS v4, Axios, qrcode.react, JavaScript (no TypeScript)
+- Client: React (Vite), React Router, Tailwind CSS v4, Axios, qrcode.react, motion, JavaScript (no TypeScript)
 - Server: Node.js, Express 5, MongoDB Atlas with Mongoose 9, MVC
 - Auth: JWT in an httpOnly cookie, bcryptjs, express-rate-limit
 
@@ -53,13 +53,14 @@ client/src/
   components/    layout: Layout, Navbar, Footer
                  route guards: ProtectedRoute, GuestRoute
                  shared UI: FormField, Alert, Loading, Skeleton, EmptyState, ErrorBoundary, ConfirmBox,
-                 Tabs, StatCard, Bar, BarChart, StatusBadge, Pagination
+                 Tabs, StatCard, CountUp, Bar, BarChart, StatusBadge, Pagination, Icon, SuccessTick
+                 home: HomeStats, HowItWorks
                  events: FeaturedEvent, EventGrid, EventCard, EventPoster, SeatsLabel, RegisterPanel
-                 student: RegistrationItem, Certificate
+                 student: RegistrationItem, NewTicket, Confetti, Certificate
                  organizer: OrganizerOverview, OrganizerEvents, EventForm, MyEventItem, AttendanceTable
                  admin: AdminOverview, PendingEvents, PendingEventItem, UsersPanel, UsersTable,
                  CreateOrganizerForm
-  utils/         dates.js, format.js, eventCategories.js (keep in sync with the Event model)
+  utils/         dates.js, format.js, motion.js (all animation settings), eventCategories.js (keep in sync with the Event model)
   pages/         one component per route
 ```
 
@@ -133,6 +134,18 @@ client/src/
 - Lists show a `Skeleton` while loading and an `EmptyState` with a next step when empty.
 - Ask with `ConfirmBox` before anything that cannot be undone. No `alert` or `window.confirm`.
 - Dashboard tabs live in the URL (`?tab=`).
+
+## Animation rules
+
+- Speeds and entrance styles live in `utils/motion.js`. Reuse them instead of writing new ones.
+- Import components with `import * as m from 'motion/react-m'` (`m.div`). `LazyMotion` in `main.jsx` is strict, so
+  `motion.div` throws an error.
+- Simple hover, press and grow effects are CSS in `index.css`. Use motion for entrances, sliding markers and the
+  celebration effects.
+- Keep animations short and never make a click wait: only the new page fades in, and confetti ignores the pointer.
+- Respect reduced motion: `MotionConfig` handles movement, `useReducedMotion` handles CountUp, Confetti and
+  SuccessTick, and CSS animations use `motion-safe:` or the media query in `index.css`.
+- Never animate the certificate. It must print the same every time.
 
 ## Deployment (Milestone 7)
 
