@@ -1,6 +1,6 @@
 import * as m from 'motion/react-m';
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { slide } from '../utils/motion.js';
@@ -18,6 +18,7 @@ const linkClass = ({ isActive }) =>
 export default function Navbar() {
   const { user, isLoading, logout } = useAuth();
   const showToast = useToast();
+  const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const closeMenu = () => setIsOpen(false);
 
@@ -64,10 +65,12 @@ export default function Navbar() {
               <NavLink to={to} onClick={closeMenu} className={linkClass}>
                 {({ isActive }) => (
                   <>
-                    {/* Same layoutId on every link, so the background slides to the new page. */}
+                    {/* Same layoutId on every link, so the background slides to the new page. layoutDependency:
+                        only a page change slides it, not the links moving when the user has loaded. */}
                     {isActive && (
                       <m.span
                         layoutId="active-page"
+                        layoutDependency={pathname}
                         transition={slide}
                         className="absolute inset-0 rounded-md bg-primary-100"
                       />
