@@ -1,0 +1,27 @@
+# The React app is served as static files. The Express API runs as one Netlify Function.
+
+[build]
+  # NODE_ENV=production makes npm skip dev dependencies, but the client build needs them (Vite).
+  command = "npm ci --prefix server && npm ci --include=dev --prefix client && npm run build --prefix client"
+  publish = "client/dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  VITE_API_URL = "/api"
+
+[functions]
+  directory = "server/netlify/functions"
+  node_bundler = "esbuild"
+
+# The first matching rule wins, so the API must come before the catch-all.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+# React Router handles all other addresses, so refreshing a page works.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

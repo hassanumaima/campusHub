@@ -3,13 +3,14 @@
 A University Society Event Management System built with the MERN stack.
 Students find and register for society events, organizers run them, and admins approve them.
 
-**Status:** Everything except deployment (Milestone 7) is done, including societies, waitlist and feedback (Milestone 8).
+Answers to likely viva questions are in [docs/VIVA.md](docs/VIVA.md).
 
 ## Tech stack
 
 - **Client:** React (Vite), React Router, Tailwind CSS, Axios, Motion
 - **Server:** Node.js, Express, MongoDB Atlas, Mongoose
 - **Auth:** JWT in an httpOnly cookie, bcrypt password hashing, role-based access
+- **Hosting:** Netlify, with the API as a Netlify Function
 
 ## Setup
 
@@ -38,6 +39,8 @@ Fill in `server/.env`:
 | `MONGO_URI`  | Your Atlas connection string                          |
 | `JWT_SECRET` | Long random string used to sign login tokens          |
 | `CLIENT_URL` | Address of the React app, the only origin CORS allows |
+| `ADMIN_PASSWORD` | Your choice for the demo admin, at least 8 characters |
+| `ORGANIZER_PASSWORD` | Your choice for the demo organizers, at least 8 characters |
 
 If your database password contains symbols such as `@` or `#`, URL-encode them (`@` becomes `%40`).
 
@@ -69,12 +72,41 @@ Created by `npm run seed`.
 
 | Role      | Email                                                | Password        |
 | --------- | ---------------------------------------------------- | --------------- |
-| Admin     | `admin@campushub.test`                               | `Admin@123`     |
-| Organizer | `bilal@campushub.test`, `sara@campushub.test`        | `Organizer@123` |
+| Admin     | `admin@campushub.test`                               | `ADMIN_PASSWORD` in `server/.env` |
+| Organizer | `bilal@campushub.test`, `sara@campushub.test`        | `ORGANIZER_PASSWORD` in `server/.env` |
 | Student   | `ali@`, `fatima@`, `hamza@`, `zainab@`, `usman@campushub.test` | `Student@123` |
 
 The seed also adds three more organizers (`danish@`, `hina@` and `omar@campushub.test`) and 20 more students, with the
 same passwords.
+
+## Tests
+
+```bash
+cd server
+npm test
+```
+
+The API tests need `server/.env` and an internet connection. They use their own databases on your cluster
+(`campushub_test_...`) and delete them afterwards, so your real data is safe.
+
+## Deployment on Netlify
+
+All build settings are in `netlify.toml`. The client is served as static files, and `/api` runs as one function.
+
+1. In Atlas under **Network Access**, allow `0.0.0.0/0`, because Netlify's functions have no fixed IP address. The database is
+   then protected only by its password, so use a long random one.
+2. In Netlify, choose **Add new project > Import an existing project** and pick the GitHub repository. Leave the build settings
+   as they are.
+3. Add these under **Project configuration > Environment variables**, then deploy:
+
+| Variable     | Value                                                    |
+| ------------ | -------------------------------------------------------- |
+| `MONGO_URI`  | The Atlas connection string                              |
+| `JWT_SECRET` | A new long random string, not the one from `server/.env` |
+| `NODE_ENV`   | `production`                                             |
+
+Every push to `main` deploys again. The live site and your computer share one database, so `npm run seed` also resets the live
+site.
 
 ## Roles
 
@@ -88,6 +120,8 @@ same passwords.
 
 The app opens in the dark theme. The sun or moon button in the navbar switches it, and the browser remembers the choice.
 Certificates always stay light, on screen and on paper.
+
+All dates are shown in Pakistan time (Asia/Karachi), whatever the device is set to.
 
 ## Pages
 
@@ -167,4 +201,4 @@ Filters for `GET /api/events`, all optional:
 
 Limits per IP address: 10 failed logins per 15 minutes, 20 registration attempts per hour and
 60 certificate checks per 15 minutes.
-Restarting the server resets them.
+The counts are stored in MongoDB, so restarting the server does not reset them.

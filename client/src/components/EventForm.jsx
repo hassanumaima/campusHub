@@ -1,6 +1,6 @@
 import api from '../api/axios.js';
 import useForm from '../hooks/useForm.js';
-import { toInputValue } from '../utils/dates.js';
+import { fromInputValue, toInputValue } from '../utils/dates.js';
 import { EVENT_CATEGORIES } from '../utils/eventCategories.js';
 import Alert from './Alert.jsx';
 import FormField from './FormField.jsx';
@@ -30,8 +30,7 @@ export default function EventForm({ event, onSaved, onCancel }) {
   const { field, formError, isSubmitting, handleSubmit } = useForm(
     event ? toForm(event) : emptyForm,
     async (values) => {
-      // The input holds local time. Send it as UTC, so the server's time zone does not matter.
-      const body = { ...values, startsAt: new Date(values.startsAt).toISOString() };
+      const body = { ...values, startsAt: fromInputValue(values.startsAt) };
 
       if (event) {
         await api.put(`/events/${event._id}`, body);
@@ -66,7 +65,7 @@ export default function EventForm({ event, onSaved, onCancel }) {
           ))}
         </FormField>
         <FormField label="Venue" {...field('venue')} maxLength={120} />
-        <FormField label="Starts at" type="datetime-local" {...field('startsAt')} />
+        <FormField label="Starts at (Pakistan time)" type="datetime-local" {...field('startsAt')} />
         <FormField label="Capacity" type="number" min={1} {...field('capacity')} />
       </div>
 

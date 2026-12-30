@@ -1,28 +1,27 @@
 import { rateLimit } from 'express-rate-limit';
 import { ApiError } from '../utils/ApiError.js';
+import { MongoRateLimitStore } from '../utils/MongoRateLimitStore.js';
 
 const MINUTE = 60 * 1000;
 
-const tooManyRequests = (req, res, next) => {
-  next(new ApiError(429, 'Too many attempts. Please try again later'));
-};
+const createLimiter = (store, minutes, limit) =>
+  rateLimit({
+    windowMs: minutes * MINUTE,
+    limit,
+    store,
+    // req.ip never comes from the X-Forwarded-For header here, so the warning about it does not apply.
+    validate: { xForwardedForHeader: false },
+    handler: (req, res, next) => {
+      next(new ApiError(429, 'Too many attempts. Please try again later'));
+    },
+  });
 
-// Only failed logins count, because many students can share one campus IP address.
-export const loginLimiter = rateLimit({
-  windowMs: 15 * MINUTE,
-  limit: 10,
-  skipSuccessfulRequests: true,
-  handler: tooManyRequests,
-});
+const loginStore = new MongoRateLimitStore('login');
 
-export const registerLimiter = rateLimit({
-  windowMs: 60 * MINUTE,
-  limit: 20,
-  handler: tooManyRequests,
-});
+export const loginLimiter = createLimiter(loginStore, 15, 10);
+export const registerLimiter = createLimiter(new MongoRateLimitStore('register'), 60, 20);
+export const verifyLimiter = createLimiter(new MongoRateLimitStore('verify'), 15, 60);
 
-export const verifyLimiter = rateLimit({
-  windowMs: 15 * MINUTE,
-  limit: 60,
-  handler: tooManyRequests,
-});
+// Only failed logins count, because many students can share one campus IP address. The library's
+// skipSuccessfulRequests works after the reply, when Netlify may already have paused the function.
+export const uncountLogin = (req) => loginStore.decrement(req.rateLimit.key);

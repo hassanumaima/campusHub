@@ -1,6 +1,7 @@
 import { Registration } from '../models/Registration.js';
 import { ApiError } from '../utils/ApiError.js';
 import { generateCertificateId } from '../utils/codes.js';
+import { formatKarachi } from '../utils/dates.js';
 import { findOwnEvent } from '../utils/findOwnEvent.js';
 import { toCsv } from '../utils/toCsv.js';
 
@@ -73,15 +74,14 @@ export const downloadAttendance = async (req, res) => {
   const event = await findOwnEvent(req.params.id, req.user);
   const registrations = await findRegistrants(event);
 
-  const formatUtc = (date) => (date ? date.toISOString().slice(0, 16).replace('T', ' ') : '');
   const rows = registrations.map(({ student, attended, attendedAt, createdAt }) => [
     student.name,
     student.rollNumber,
     attended ? 'Yes' : 'No',
-    formatUtc(attendedAt),
-    formatUtc(createdAt),
+    attendedAt ? formatKarachi(attendedAt) : '',
+    formatKarachi(createdAt),
   ]);
-  const header = ['Name', 'Roll number', 'Attended', 'Attended at (UTC)', 'Registered at (UTC)'];
+  const header = ['Name', 'Roll number', 'Attended', 'Attended at (PKT)', 'Registered at (PKT)'];
 
   // attachment() makes the browser download the file and sets the type from the name.
   res.attachment(`attendance-${event._id}.csv`).send(toCsv([header, ...rows]));

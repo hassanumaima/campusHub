@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.netlify/
 
 # Secrets: only .env.example is committed
 .env

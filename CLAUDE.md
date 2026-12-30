@@ -18,6 +18,7 @@ It must be easy to demo and explain in a viva: keep it clean, simple and well st
 
 - Client: React (Vite), React Router, Tailwind CSS v4, Axios, qrcode.react, motion, JavaScript (no TypeScript)
 - Server: Node.js, Express 5, MongoDB Atlas with Mongoose 9, MVC
+- Hosting: Netlify, API as one function with serverless-http
 - Auth: JWT in an httpOnly cookie, bcryptjs, express-rate-limit
 
 ## Roadmap
@@ -29,23 +30,27 @@ It must be easy to demo and explain in a viva: keep it clean, simple and well st
 - [x] 5. Ticket QR, attendance, certificate
 - [x] 6. Dashboards, UI polish, error handling, validation
 - [x] 8. Societies, waitlist, feedback (done before 7)
-- [ ] 7. Deployment, testing, demo data, README
+- [x] 7. Deployment on Netlify, API tests, viva notes
 
 ## Folder structure
 
 ```
+netlify.toml     all Netlify build settings and redirects
+docs/VIVA.md     viva questions and answers
+server/netlify/functions/api.js   runs app.js on Netlify
+server/tests/    API tests, helpers.js has the shared setup
 server/src/
-  server.js      connects to the database, then starts listening
+  server.js      local development: connects to the database, then starts listening
   app.js         Express setup: middleware, routes, error handling
-  config/        env.js (loads and checks .env), db.js (MongoDB connection)
-  models/        User, Society, Event, Registration, WaitlistEntry
+  config/        env.js (loads and checks .env), db.js (one cached MongoDB connection)
+  models/        User, Society, Event, Registration, WaitlistEntry, RateLimit
   controllers/   request logic, one file per resource
   routes/        URL to controller mapping, one file per resource
   middleware/    auth (protect, optionalAuth, authorize), requireFields, validateId, rateLimiter,
                  notFound, errorHandler
   utils/         ApiError, authCookie (sign JWT, set and clear cookie), codes (ticket codes,
                  certificate IDs), findOwnEvent, toCsv, isWebLink, waitlist (fillFreeSeats, getPosition),
-                 ratings (averages)
+                 ratings (averages), dates (Pakistan time), MongoRateLimitStore
   seed/          seed.js (npm run seed), societies.js and feedback.js (its texts),
                  migrate.js (npm run migrate, turns the old society text into Society documents)
 client/src/
@@ -103,6 +108,8 @@ client/src/
   for limited seats, Tech Quiz Night (starts one hour after the seed runs) for live attendance, and UI Design with
   Figma (full, Zainab then Usman first in line, Hamza registered) for the waitlist. Ali has not rated the Git workshop,
   so feedback can be shown live. Keep these and the demo accounts as they are.
+- The seed takes the admin and organizer passwords from `ADMIN_PASSWORD` and `ORGANIZER_PASSWORD` in `server/.env`. The
+  repository is public, so never write their values in code or docs. Only the student password is public.
 - The seed must keep printing the ticket codes and certificate IDs of the demo students. Names and events must look
   like real university data.
 
@@ -173,6 +180,12 @@ client/src/
 - Ask with `ConfirmBox` before anything that cannot be undone. No `alert` or `window.confirm`.
 - Dashboard tabs live in the URL (`?tab=`).
 
+## Date rules
+
+- The database stores UTC. Everything shown, printed or exported uses Asia/Karachi, through `utils/dates.js` on the client
+  and on the server. Never format a date without a time zone.
+- The event form reads and writes Pakistan time with `toInputValue` and `fromInputValue`.
+
 ## Theme rules
 
 - Dark is the default. The theme is `data-theme` on `<html>`, and the user's choice is saved in `localStorage`.
@@ -197,18 +210,27 @@ client/src/
   SuccessTick, and CSS animations use `motion-safe:` or the media query in `index.css`.
 - Never animate the certificate. It must print the same every time.
 
-## Deployment (Milestone 7)
+## Deployment
 
-- Prefer serving the client and the API from the same domain, for example Express serving `client/dist`,
-  because some browsers block cross-site cookies. The production cookie (`sameSite: 'strict'`) relies on this.
-- Set `VITE_API_URL=/api` for the client build, `NODE_ENV=production`, and use HTTPS.
-- Behind a hosting proxy, set Express `trust proxy`, or the rate limiter sees every user as one IP address.
-- The seed is disabled in production, so plan how the first admin account is created. Do not use the demo passwords.
+- One Netlify site: `client/dist` as static files, Express as one function under `/api`. The same domain is needed for the
+  `sameSite: 'strict'` cookie. In `netlify.toml` the `/api/*` redirect must stay above the catch-all.
+- Variables in Netlify: `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`. `CLIENT_URL` falls back to Netlify's own `URL`.
+- A function can stop as soon as the reply is sent. Finish all database work before replying, never in `res.on('finish')`.
+- Nothing may be kept in memory between requests except the database connection. Rate limits are in MongoDB.
+- `req.ip` comes from Netlify's `x-nf-client-connection-ip` header. Do not set `trust proxy` or read `X-Forwarded-For`.
+- The live site and local development share the `campushub` database, so the seed also resets the live site.
+- The free plan runs functions in Ohio, far from the Mumbai database. Measure before changing the region or the cluster.
+
+## Tests
+
+- `npm test` in `server/` runs the API tests with Node's own test runner. Add tests there when an API rule changes.
+- Each test file has its own database (`campushub_test_<file>`), set by `DB_NAME` in `tests/helpers.js` and dropped afterwards.
+  Tests must never use the real database.
 
 ## Commands
 
 - `server/`: `npm run dev`, `npm start`, `npm run seed` (deletes existing data first), `npm run migrate` (keeps data, safe to
-  run twice)
+  run twice), `npm test`
 - `client/`: `npm run dev`, `npm run build`
 
 ## Coding rules

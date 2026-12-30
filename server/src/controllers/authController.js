@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
+import { uncountLogin } from '../middleware/rateLimiter.js';
 import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
 
 export const register = async (req, res) => {
@@ -21,7 +22,7 @@ export const login = async (req, res) => {
     throw new ApiError(401, 'Invalid email or password');
   }
 
-  await user.populate('society', 'name');
+  await Promise.all([user.populate('society', 'name'), uncountLogin(req)]);
   setAuthCookie(res, user);
   res.json({ success: true, user });
 };

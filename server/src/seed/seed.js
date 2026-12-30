@@ -10,9 +10,10 @@ import { generateCertificateId } from '../utils/codes.js';
 import { feedback } from './feedback.js';
 import { societies } from './societies.js';
 
+// The live site uses the same data, so these two are secret. Only the student password is public.
 const PASSWORDS = {
-  admin: 'Admin@123',
-  organizer: 'Organizer@123',
+  admin: env.adminPassword,
+  organizer: env.organizerPassword,
   student: 'Student@123',
 };
 
@@ -70,8 +71,8 @@ const moreUsers = [
 // Dates are relative to the day the seed runs. The Git workshop is for the certificate demo. Tech Quiz Night starts in one hour, for the live attendance demo.
 const daysFromNow = (days, hour) => {
   const date = new Date();
-  date.setDate(date.getDate() + days);
-  date.setHours(hour, 0, 0, 0);
+  date.setUTCDate(date.getUTCDate() + days);
+  date.setUTCHours(hour - 5, 0, 0, 0); // Pakistan is 5 hours ahead of UTC
   return date;
 };
 
@@ -296,6 +297,10 @@ const seed = async () => {
   if (env.nodeEnv === 'production') {
     throw new Error('Seeding deletes existing data, so it is disabled in production.');
   }
+  // Checked before anything is deleted.
+  if (env.adminPassword.length < 8 || env.organizerPassword.length < 8) {
+    throw new Error('Set ADMIN_PASSWORD and ORGANIZER_PASSWORD in server/.env, each at least 8 characters.');
+  }
 
   await connectDB();
 
@@ -420,9 +425,13 @@ const seed = async () => {
   console.log(
     `\nSeeded ${userCount} users, ${societies.length} societies, ${events.length} events and ${registrations.length} registrations.`
   );
-  console.log('\nDemo login credentials (other accounts use the same password for their role):');
+  console.log('\nDemo login credentials (the same for all accounts with that role):');
   console.table(
-    users.map(({ role, email }) => ({ role, email, password: PASSWORDS[role] }))
+    users.map(({ role, email }) => ({
+      role,
+      email,
+      password: role === 'student' ? PASSWORDS.student : `${role.toUpperCase()}_PASSWORD in server/.env`,
+    }))
   );
 
   // For typing in during the attendance and verification demos.
